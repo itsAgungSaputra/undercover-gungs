@@ -1,0 +1,8 @@
+{
+  "name": "UNDERCOVER // Tactical Word Deduction",
+  "description": "A Neo-Brutalist local multiplayer word deduction party game for 3 to 15 players sharing one device, powered by an Indonesian AI Word Engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

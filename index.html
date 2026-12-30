@@ -1,0 +1,4203 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UNDERCOVER // Tactical Word Deduction</title>
+    <meta name="description" content="A Neo-Brutalist local multiplayer word deduction party game for 3 to 15 players sharing one device, powered by an Indonesian AI Word Engine." />
+    <meta property="og:title" content="UNDERCOVER // Tactical Word Deduction" />
+    <meta property="og:description" content="A Neo-Brutalist local multiplayer word deduction party game for 3 to 15 players sharing one device, powered by an Indonesian AI Word Engine." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg-cream: #F4F1EA;
+        --bg-paper: #FFFFFF;
+        --ink-charcoal: #1A1A1A;
+        --ink-muted: #52504C;
+        --alert-red: #FF3B30;
+        --signal-yellow: #FFD60A;
+        --tactical-green: #00C853;
+        --cobalt-blue: #1D4ED8;
+        --border-thick: 3px solid #1A1A1A;
+        --border-thin: 2px solid #1A1A1A;
+        --shadow-hard: 4px 4px 0px #1A1A1A;
+        --shadow-hard-lg: 6px 6px 0px #1A1A1A;
+        --shadow-pressed: 2px 2px 0px #1A1A1A;
+        --font-display: 'Syne', sans-serif;
+        --font-body: 'Space Grotesk', sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        border-radius: 0px;
+      }
+
+      html, body {
+        width: 100%;
+        min-height: 100vh;
+        background-color: var(--bg-cream);
+        color: var(--ink-charcoal);
+        font-family: var(--font-body);
+        line-height: 1.45;
+        letter-spacing: -0.01em;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      body {
+        background-image:
+          linear-gradient(to right, rgba(26, 26, 26, 0.05) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(26, 26, 26, 0.05) 1px, transparent 1px);
+        background-size: 32px 32px;
+      }
+
+      h1, h2, h3, .font-display {
+        font-family: var(--font-display);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.02;
+        text-wrap: balance;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      button, input, select {
+        font-family: var(--font-body);
+        font-size: 1rem;
+        color: var(--ink-charcoal);
+        border-radius: 0px;
+      }
+
+      .brutal-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 12px 22px;
+        background-color: var(--bg-paper);
+        color: var(--ink-charcoal);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        font-family: var(--font-body);
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        cursor: pointer;
+        user-select: none;
+        white-space: nowrap;
+        transition: transform 80ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 80ms cubic-bezier(0.16, 1, 0.3, 1), background-color 100ms ease;
+      }
+
+      .brutal-btn:hover:not(:disabled) {
+        background-color: var(--signal-yellow);
+      }
+
+      .brutal-btn:active:not(:disabled),
+      .brutal-btn.is-pressed:not(:disabled) {
+        transform: translate(2px, 2px);
+        box-shadow: var(--shadow-pressed);
+      }
+
+      .brutal-btn:focus-visible,
+      .brutal-input:focus-visible,
+      .brutal-select:focus-visible {
+        outline: 3px solid var(--alert-red);
+        outline-offset: 2px;
+      }
+
+      .brutal-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        box-shadow: 2px 2px 0px #1A1A1A;
+      }
+
+      .brutal-btn-primary {
+        background-color: var(--alert-red);
+        color: var(--bg-paper);
+      }
+
+      .brutal-btn-primary:hover:not(:disabled) {
+        background-color: #E02E24;
+        color: var(--bg-paper);
+      }
+
+      .brutal-btn-yellow {
+        background-color: var(--signal-yellow);
+        color: var(--ink-charcoal);
+      }
+
+      .brutal-btn-yellow:hover:not(:disabled) {
+        background-color: #F5C700;
+      }
+
+      .brutal-btn-dark {
+        background-color: var(--ink-charcoal);
+        color: var(--bg-cream);
+      }
+
+      .brutal-btn-dark:hover:not(:disabled) {
+        background-color: #333333;
+        color: var(--signal-yellow);
+      }
+
+      .brutal-card {
+        background-color: var(--bg-paper);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 24px;
+      }
+
+      .brutal-input, .brutal-select {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 14px;
+        background-color: var(--bg-paper);
+        border: var(--border-thick);
+        box-shadow: 3px 3px 0px #1A1A1A;
+        font-weight: 500;
+        font-size: 0.95rem;
+      }
+
+      /* GAME SHELL TOPOLOGY */
+      .game-shell {
+        min-height: 100vh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      /* PERIMETER HUD BAR */
+      .hud-perimeter {
+        width: 100%;
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 16px 24px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        z-index: 20;
+      }
+
+      .hud-cluster {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .hud-stat-box {
+        background-color: var(--bg-paper);
+        border: var(--border-thick);
+        box-shadow: 3px 3px 0px #1A1A1A;
+        padding: 6px 14px;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .hud-kicker {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink-muted);
+      }
+
+      .hud-hero-num {
+        font-family: var(--font-body);
+        font-size: 1.3rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-charcoal);
+      }
+
+      .hud-icon-btn {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--bg-paper);
+        border: var(--border-thick);
+        box-shadow: 3px 3px 0px #1A1A1A;
+        cursor: pointer;
+      }
+
+      .hud-icon-btn:hover {
+        background-color: var(--signal-yellow);
+      }
+
+      .hud-icon-btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0px #1A1A1A;
+      }
+
+      .hud-nav-btn {
+        height: 44px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background-color: var(--bg-paper);
+        color: var(--ink-charcoal);
+        border: var(--border-thick);
+        box-shadow: 3px 3px 0px #1A1A1A;
+        font-family: var(--font-body);
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .hud-nav-btn:hover {
+        background-color: var(--signal-yellow);
+      }
+
+      .hud-nav-btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0px #1A1A1A;
+      }
+
+      /* VIEWPORT SCREENS */
+      .screen-view {
+        display: none;
+        width: 100%;
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 24px;
+        flex: 1;
+      }
+
+      .screen-view.is-active {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      /* TITLE SCREEN */
+      .title-stage {
+        display: grid;
+        grid-template-columns: 1fr;
+        max-width: 780px;
+        gap: 32px;
+        align-items: center;
+        min-height: calc(100vh - 140px);
+        padding: 20px 0;
+      }
+
+      .title-copy-zone {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 24px;
+      }
+
+      .title-headline {
+        font-size: clamp(2.8rem, 6vw, 5.25rem);
+        line-height: 0.94;
+        letter-spacing: -0.04em;
+        text-transform: uppercase;
+      }
+
+      .title-sub {
+        font-size: 1.125rem;
+        max-width: 54ch;
+        color: var(--ink-charcoal);
+        font-weight: 500;
+      }
+
+      .title-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 8px;
+      }
+
+      .title-centerpiece {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .dossier-artifact {
+        width: 100%;
+        max-width: 440px;
+        background-color: var(--bg-paper);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard-lg);
+        padding: 24px;
+        transition: transform 140ms ease-out;
+        cursor: pointer;
+      }
+
+      .control-hint-bar {
+        width: 100%;
+        text-align: center;
+        padding: 14px 24px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+
+      /* SETUP SCREEN */
+      .setup-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 28px;
+        align-items: start;
+      }
+
+      .section-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+        border-bottom: var(--border-thick);
+      }
+
+      .player-slots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .player-slot-item {
+        display: flex;
+        align-items: center;
+        background-color: var(--bg-cream);
+        border: var(--border-thick);
+        box-shadow: 3px 3px 0px #1A1A1A;
+      }
+
+      .player-slot-index {
+        width: 40px;
+        height: 44px;
+        background-color: var(--ink-charcoal);
+        color: var(--bg-cream);
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .player-slot-input {
+        border: none;
+        background: transparent;
+        padding: 8px 10px;
+        width: 100%;
+        font-weight: 700;
+        font-size: 0.92rem;
+        min-width: 0;
+      }
+
+      .player-slot-input:focus {
+        outline: none;
+        background-color: #FFFDE7;
+      }
+
+      .player-slot-remove {
+        width: 40px;
+        height: 44px;
+        border: none;
+        border-left: var(--border-thick);
+        background-color: var(--bg-paper);
+        color: var(--ink-charcoal);
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .player-slot-remove:hover:not(:disabled) {
+        background-color: var(--alert-red);
+        color: var(--bg-paper);
+      }
+
+      .player-slot-remove:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
+      .role-stepper-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 2px solid rgba(26, 26, 26, 0.15);
+      }
+
+      .role-label-with-img {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .role-avatar-frame {
+        width: 50px;
+        height: 50px;
+        border: var(--border-thin);
+        box-shadow: 2px 2px 0px #1A1A1A;
+        background-color: var(--bg-paper);
+        object-fit: cover;
+        flex-shrink: 0;
+        display: block;
+      }
+
+      .role-avatar-sm {
+        width: 34px;
+        height: 34px;
+        border: var(--border-thin);
+        background-color: var(--bg-paper);
+        object-fit: cover;
+        flex-shrink: 0;
+        display: block;
+      }
+
+      .role-avatar-lg {
+        width: 72px;
+        height: 72px;
+        border: var(--border-thick);
+        box-shadow: 3px 3px 0px #1A1A1A;
+        background-color: var(--bg-paper);
+        object-fit: cover;
+        flex-shrink: 0;
+        display: block;
+      }
+
+      .tutorial-role-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .stepper-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .stepper-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        font-size: 1.2rem;
+      }
+
+      /* ROLE DISTRIBUTION (PASS PHONE) SCREEN */
+      .pass-stage {
+        max-width: 680px;
+        width: 100%;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .privacy-vault-card {
+        background-color: var(--bg-paper);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard-lg);
+        padding: 32px 28px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
+        position: relative;
+      }
+
+      .agent-turn-kicker {
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+
+      .agent-turn-name {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        text-transform: uppercase;
+        word-break: break-word;
+      }
+
+      .secret-word-box {
+        width: 100%;
+        min-height: 190px;
+        border: var(--border-thick);
+        background-color: var(--ink-charcoal);
+        color: var(--bg-cream);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        gap: 12px;
+        position: relative;
+      }
+
+      .secret-word-box.is-revealed {
+        background-color: var(--signal-yellow);
+        color: var(--ink-charcoal);
+      }
+
+      .secret-word-box.is-mrwhite {
+        background-color: var(--alert-red);
+        color: var(--bg-paper);
+      }
+
+      .secret-word-value {
+        font-family: var(--font-display);
+        font-size: clamp(1.8rem, 4.5vw, 3rem);
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+      }
+
+      .countdown-track {
+        width: 100%;
+        height: 12px;
+        border: var(--border-thin);
+        background-color: var(--bg-cream);
+        overflow: hidden;
+      }
+
+      .countdown-fill {
+        height: 100%;
+        width: 100%;
+        background-color: var(--alert-red);
+        transform-origin: left center;
+        transition: transform 100ms linear;
+      }
+
+      /* TACTICAL ELIMINATION SCREEN */
+      .board-header-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+        background-color: var(--bg-paper);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 18px 24px;
+      }
+
+      .tactical-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+        gap: 20px;
+      }
+
+      .agent-card {
+        background-color: var(--bg-paper);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+        position: relative;
+        transition: transform 100ms ease;
+      }
+
+      .agent-card.is-eliminated {
+        background-color: #E2DFD7;
+        color: var(--ink-muted);
+        box-shadow: 2px 2px 0px #1A1A1A;
+      }
+
+      .agent-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .agent-order-num {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 800;
+        background-color: var(--ink-charcoal);
+        color: var(--bg-cream);
+        padding: 4px 10px;
+      }
+
+      .agent-card.is-eliminated .agent-order-num {
+        background-color: var(--ink-muted);
+      }
+
+      .agent-name-title {
+        font-family: var(--font-display);
+        font-size: 1.45rem;
+        line-height: 1.1;
+        word-break: break-word;
+      }
+
+      .agent-card.is-eliminated .agent-name-title {
+        text-decoration: line-through;
+        text-decoration-thickness: 3px;
+      }
+
+      .eliminated-stamp {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border: var(--border-thick);
+        background-color: var(--ink-charcoal);
+        color: var(--bg-paper);
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+      }
+
+      .eliminated-stamp.role-UNDERCOVER,
+      .eliminated-stamp.role-MR_WHITE {
+        background-color: var(--alert-red);
+      }
+
+      .clue-log-list {
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        min-height: 24px;
+      }
+
+      .clue-entry-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      /* MODALS (MR WHITE SUDDEN DEATH, PAUSE, VICTORY) */
+      .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background-color: rgba(26, 26, 26, 0.86);
+        z-index: 100;
+        padding: 20px;
+        align-items: center;
+        justify-content: center;
+        overflow-y: auto;
+      }
+
+      .modal-backdrop.is-open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 620px;
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        margin: auto;
+        background-color: var(--bg-cream);
+        border: 4px solid #1A1A1A;
+        box-shadow: 8px 8px 0px #1A1A1A;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .modal-card.modal-alert {
+        background-color: var(--alert-red);
+        color: var(--bg-paper);
+      }
+
+      .modal-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+
+      .modal-stat-tile {
+        background-color: var(--bg-paper);
+        color: var(--ink-charcoal);
+        border: var(--border-thick);
+        padding: 14px;
+        text-align: center;
+      }
+
+      .dossier-reveal-list {
+        max-height: 220px;
+        overflow-y: auto;
+        border: var(--border-thick);
+        background-color: var(--bg-paper);
+        color: var(--ink-charcoal);
+      }
+
+      .dossier-reveal-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 2px solid rgba(26, 26, 26, 0.12);
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .dossier-reveal-row:last-child {
+        border-bottom: none;
+      }
+
+      .point-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px 8px;
+        border: 2px solid #1A1A1A;
+        font-size: 0.78rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .point-badge.is-win {
+        background-color: var(--signal-yellow);
+        color: var(--ink-charcoal);
+      }
+
+      .point-badge.is-undercover {
+        background-color: var(--alert-red);
+        color: #FFFFFF;
+      }
+
+      .point-badge.is-zero {
+        background-color: #E4E0D8;
+        color: var(--ink-muted);
+      }
+
+      .ranking-list {
+        max-height: 240px;
+        overflow-y: auto;
+        border: var(--border-thick);
+        background-color: var(--bg-paper);
+        color: var(--ink-charcoal);
+      }
+
+      .ranking-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-bottom: 2px solid rgba(26, 26, 26, 0.12);
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .ranking-row:last-child {
+        border-bottom: none;
+      }
+
+      .ranking-row.is-top-1 {
+        background-color: #FFF5B8;
+      }
+
+      .ranking-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .rank-num-badge {
+        min-width: 34px;
+        text-align: center;
+        padding: 3px 6px;
+        border: 2px solid #1A1A1A;
+        background-color: #1A1A1A;
+        color: #FFFFFF;
+        font-size: 0.8rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        flex-shrink: 0;
+      }
+
+      .rank-num-badge.is-gold {
+        background-color: var(--signal-yellow);
+        color: #1A1A1A;
+      }
+
+      .rank-num-badge.is-red {
+        background-color: var(--alert-red);
+        color: #FFFFFF;
+      }
+
+      .ranking-meta {
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+        font-weight: 500;
+      }
+
+      .ranking-score-box {
+        border: 2px solid #1A1A1A;
+        background-color: #FFFFFF;
+        padding: 4px 10px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .inline-notice {
+        padding: 10px 14px;
+        border: var(--border-thick);
+        background-color: var(--signal-yellow);
+        font-weight: 700;
+        font-size: 0.88rem;
+      }
+
+      .setup-preset-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .board-header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .title-emblem-svg {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      /* DIFFICULTY SELECTOR */
+      .difficulty-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .difficulty-btn {
+        min-height: 52px;
+        padding: 8px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        background-color: var(--bg-paper);
+        border: var(--border-thick);
+        box-shadow: 3px 3px 0px #1A1A1A;
+        cursor: pointer;
+        font-weight: 700;
+        text-transform: uppercase;
+        transition: transform 80ms ease, box-shadow 80ms ease, background-color 100ms ease;
+      }
+
+      .difficulty-btn:hover {
+        background-color: #FFF5B8;
+      }
+
+      .difficulty-btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0px #1A1A1A;
+      }
+
+      .difficulty-btn.is-selected {
+        background-color: var(--ink-charcoal);
+        color: var(--signal-yellow);
+      }
+
+      .difficulty-btn.is-selected.diff-HARD {
+        background-color: var(--alert-red);
+        color: #FFFFFF;
+      }
+
+      .difficulty-btn.is-selected.diff-EASY {
+        background-color: var(--signal-yellow);
+        color: var(--ink-charcoal);
+      }
+
+      .difficulty-sub {
+        font-size: 0.66rem;
+        font-weight: 500;
+        text-transform: none;
+        letter-spacing: 0;
+        opacity: 0.85;
+      }
+
+      /* DISCUSSION TIMER PANEL */
+      .discussion-timer-panel {
+        width: 100%;
+        background-color: var(--bg-paper);
+        border: var(--border-thick);
+        box-shadow: var(--shadow-hard);
+        padding: 14px 20px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .discussion-timer-panel.is-warning {
+        background-color: var(--signal-yellow);
+      }
+
+      .discussion-timer-panel.is-done {
+        background-color: var(--alert-red);
+        color: #FFFFFF;
+      }
+
+      .timer-readout-group {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .timer-clock-val {
+        font-family: var(--font-display);
+        font-size: clamp(1.9rem, 4vw, 2.5rem);
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        min-width: 112px;
+      }
+
+      .timer-controls-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .timer-preset-btn {
+        min-height: 40px;
+        padding: 6px 10px;
+        font-size: 0.8rem;
+      }
+
+      .timer-preset-btn.is-active {
+        background-color: var(--ink-charcoal);
+        color: var(--signal-yellow);
+      }
+
+      .timer-preset-btn.is-active:hover:not(:disabled) {
+        background-color: var(--ink-charcoal);
+        color: var(--signal-yellow);
+      }
+
+      /* HOLD TO REVEAL BUTTON */
+      .hold-reveal-btn {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        touch-action: none;
+      }
+
+      .hold-reveal-btn.is-holding {
+        transform: translate(2px, 2px);
+        box-shadow: var(--shadow-pressed);
+        background-color: var(--ink-charcoal);
+        color: var(--signal-yellow);
+      }
+
+      /* FULL-SCREEN DRAMATIC ELIMINATION REVEAL */
+      .eliminate-reveal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 120;
+        padding: 24px;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(26, 26, 26, 0.96);
+        overflow-y: auto;
+      }
+
+      .eliminate-reveal-backdrop.is-open {
+        display: flex;
+      }
+
+      .eliminate-reveal-backdrop.role-UNDERCOVER {
+        background-color: #FF3B30;
+      }
+
+      .eliminate-reveal-backdrop.role-MR_WHITE {
+        background-color: #FFD60A;
+      }
+
+      .eliminate-reveal-backdrop.role-CIVILIAN {
+        background-color: #1A1A1A;
+      }
+
+      .eliminate-reveal-card {
+        width: 100%;
+        max-width: 540px;
+        background-color: var(--bg-cream);
+        color: var(--ink-charcoal);
+        border: 5px solid #1A1A1A;
+        box-shadow: 10px 10px 0px #1A1A1A;
+        padding: 32px 24px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .eliminate-reveal-backdrop.role-CIVILIAN .eliminate-reveal-card {
+        border-color: var(--signal-yellow);
+        box-shadow: 10px 10px 0px var(--signal-yellow);
+      }
+
+      .eliminate-reveal-backdrop.is-open .eliminate-reveal-card {
+        animation: brutalStampIn 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes brutalStampIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.84) translateY(18px) rotate(-2deg);
+        }
+        70% {
+          opacity: 1;
+          transform: scale(1.03) translateY(0) rotate(0.6deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0) rotate(0deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .eliminate-reveal-backdrop.is-open .eliminate-reveal-card {
+          animation: none;
+        }
+      }
+
+      .reveal-role-hero-img {
+        width: 128px;
+        height: 128px;
+        border: 4px solid #1A1A1A;
+        box-shadow: 5px 5px 0px #1A1A1A;
+        background-color: #FFFFFF;
+        object-fit: cover;
+        display: block;
+      }
+
+      .reveal-stamp-badge {
+        display: inline-block;
+        padding: 8px 18px;
+        border: 3px solid #1A1A1A;
+        box-shadow: 4px 4px 0px #1A1A1A;
+        font-family: var(--font-display);
+        font-size: clamp(1.4rem, 4.5vw, 2.2rem);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+      }
+
+      .reveal-stamp-badge.role-CIVILIAN {
+        background-color: var(--ink-charcoal);
+        color: var(--bg-cream);
+      }
+
+      .reveal-stamp-badge.role-UNDERCOVER {
+        background-color: var(--alert-red);
+        color: #FFFFFF;
+      }
+
+      .reveal-stamp-badge.role-MR_WHITE {
+        background-color: var(--signal-yellow);
+        color: var(--ink-charcoal);
+      }
+
+      @media (max-width: 920px) {
+        .title-stage,
+        .setup-grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+
+        .title-stage {
+          min-height: auto;
+          padding: 12px 0;
+        }
+
+        .hud-perimeter {
+          padding: 12px 16px 0;
+        }
+
+        .screen-view {
+          padding: 16px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .hud-perimeter {
+          padding: 10px 12px 0;
+          gap: 8px;
+          flex-wrap: wrap;
+          align-items: center;
+        }
+
+        .hud-cluster-actions {
+          order: -1;
+          width: 100%;
+          display: flex;
+          flex-wrap: nowrap;
+          justify-content: flex-end;
+          gap: 6px;
+        }
+
+        .hud-cluster-actions #btn-nav-back {
+          margin-right: auto;
+        }
+
+        .hud-cluster-stats {
+          width: 100%;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+
+        .hud-stat-box {
+          padding: 4px 8px;
+          gap: 5px;
+          border-width: 2px;
+          box-shadow: 2px 2px 0px #1A1A1A;
+        }
+
+        .hud-kicker {
+          font-size: 0.62rem;
+          letter-spacing: 0.04em;
+        }
+
+        .hud-hero-num {
+          font-size: 1rem;
+        }
+
+        .hud-icon-btn {
+          width: 40px;
+          height: 40px;
+          border-width: 2px;
+          box-shadow: 2px 2px 0px #1A1A1A;
+        }
+
+        .hud-nav-btn {
+          height: 40px;
+          padding: 0 10px;
+          font-size: 0.78rem;
+          border-width: 2px;
+          box-shadow: 2px 2px 0px #1A1A1A;
+        }
+
+        .screen-view {
+          padding: 12px;
+        }
+
+        .brutal-card {
+          padding: 16px;
+          box-shadow: 3px 3px 0px #1A1A1A;
+        }
+
+        .brutal-btn {
+          min-height: 46px;
+          padding: 10px 14px;
+          font-size: 0.88rem;
+          white-space: normal;
+          text-align: center;
+          line-height: 1.2;
+        }
+
+        .title-copy-zone {
+          gap: 16px;
+        }
+
+        .title-headline {
+          font-size: clamp(1.65rem, 7.2vw, 2.45rem);
+          line-height: 0.98;
+          word-break: normal;
+          overflow-wrap: normal;
+        }
+
+        .title-sub {
+          font-size: 0.96rem;
+        }
+
+        .title-cta-row {
+          flex-direction: column;
+          width: 100%;
+          gap: 10px;
+        }
+
+        .title-cta-row .brutal-btn {
+          width: 100%;
+        }
+
+        .dossier-artifact {
+          padding: 16px;
+          box-shadow: 4px 4px 0px #1A1A1A;
+        }
+
+        .section-bar {
+          flex-wrap: wrap;
+          gap: 8px;
+          padding-bottom: 10px;
+          margin-bottom: 14px;
+        }
+
+        .section-bar h2 {
+          font-size: 1.3rem !important;
+        }
+
+        .setup-preset-toolbar {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 8px;
+        }
+
+        .setup-preset-toolbar #btn-add-player {
+          grid-column: 1 / -1;
+          width: 100%;
+        }
+
+        .player-slots-grid {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+
+        .role-stepper-row {
+          gap: 10px;
+        }
+
+        .role-avatar-frame {
+          width: 42px;
+          height: 42px;
+        }
+
+        .role-avatar-lg {
+          width: 58px;
+          height: 58px;
+        }
+
+        .stepper-btn {
+          width: 42px;
+          height: 42px;
+        }
+
+        .privacy-vault-card {
+          padding: 20px 16px;
+          gap: 16px;
+          box-shadow: 4px 4px 0px #1A1A1A;
+        }
+
+        .agent-turn-name {
+          font-size: clamp(1.65rem, 8vw, 2.4rem);
+        }
+
+        .secret-word-box {
+          min-height: 150px;
+          padding: 18px 14px;
+        }
+
+        .secret-word-value {
+          font-size: clamp(1.45rem, 7vw, 2.2rem);
+          word-break: break-word;
+        }
+
+        .board-header-strip {
+          flex-direction: column;
+          align-items: stretch;
+          padding: 16px;
+          gap: 12px;
+          margin-bottom: 16px;
+          box-shadow: 3px 3px 0px #1A1A1A;
+        }
+
+        .board-header-strip h2 {
+          font-size: 1.35rem !important;
+        }
+
+        .board-header-actions {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 8px;
+          width: 100%;
+        }
+
+        .board-header-actions .brutal-btn {
+          width: 100%;
+          padding: 10px 12px;
+          font-size: 0.85rem;
+        }
+
+        .discussion-timer-panel {
+          padding: 12px 14px;
+          gap: 10px;
+          margin-bottom: 14px;
+          box-shadow: 3px 3px 0px #1A1A1A;
+        }
+
+        .timer-readout-group {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .timer-clock-val {
+          font-size: 1.9rem;
+          min-width: auto;
+        }
+
+        .timer-controls-group {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 6px;
+        }
+
+        .timer-controls-group #btn-timer-toggle {
+          grid-column: span 2;
+        }
+
+        .reveal-role-hero-img {
+          width: 104px;
+          height: 104px;
+        }
+
+        .tactical-grid {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .agent-card {
+          padding: 16px;
+          gap: 12px;
+          box-shadow: 3px 3px 0px #1A1A1A;
+        }
+
+        .agent-name-title {
+          font-size: 1.25rem;
+        }
+
+        .modal-backdrop {
+          padding: 12px;
+        }
+
+        .modal-card {
+          padding: 20px 16px;
+          gap: 14px;
+          border-width: 3px;
+          box-shadow: 4px 4px 0px #1A1A1A;
+        }
+
+        .modal-card h2 {
+          font-size: 1.5rem !important;
+        }
+
+        .modal-stat-grid {
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+
+        .modal-stat-tile {
+          padding: 10px 12px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          text-align: left;
+        }
+
+        .dossier-reveal-row {
+          flex-wrap: wrap;
+          gap: 4px;
+          font-size: 0.82rem;
+          padding: 8px 10px;
+        }
+
+        .control-hint-bar {
+          padding: 10px 12px;
+          font-size: 0.7rem;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .board-header-actions {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body data-state="title">
+    <div class="game-shell">
+      <!-- PERIMETER HUD -->
+      <header class="hud-perimeter" aria-label="Status Permainan">
+        <div class="hud-cluster hud-cluster-stats">
+          <div class="hud-stat-box">
+            <span class="hud-kicker">OPERASI</span>
+            <span class="hud-hero-num" id="hud-phase-label">SIAGA</span>
+          </div>
+          <div class="hud-stat-box" id="hud-round-box" hidden>
+            <span class="hud-kicker">RONDE</span>
+            <span class="hud-hero-num tabular-nums" id="hud-round-val">1</span>
+          </div>
+          <div class="hud-stat-box" id="hud-alive-box" hidden>
+            <span class="hud-kicker">AGEN AKTIF</span>
+            <span class="hud-hero-num tabular-nums" id="hud-alive-val">0</span>
+          </div>
+          <div class="hud-stat-box" id="hud-infiltrator-box" hidden>
+            <span class="hud-kicker">PENYUSUP</span>
+            <span class="hud-hero-num tabular-nums" id="hud-infiltrator-val">0</span>
+          </div>
+        </div>
+
+        <div class="hud-cluster hud-cluster-actions">
+          <button
+            type="button"
+            class="hud-nav-btn"
+            id="btn-nav-back"
+            aria-label="Kembali atau Keluar"
+            title="Kembali"
+            hidden
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.8" stroke-linecap="square">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span id="hud-nav-back-label">KEMBALI</span>
+          </button>
+
+          <button
+            type="button"
+            class="hud-nav-btn"
+            id="btn-ranking-top"
+            aria-label="Papan Peringkat Agen"
+            title="Papan Peringkat"
+            hidden
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#FFD60A" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+            </svg>
+            <span>RANKING</span>
+          </button>
+
+          <button
+            type="button"
+            class="hud-icon-btn"
+            id="btn-mute"
+            aria-label="Bisukan Audio"
+            title="Bisukan Audio"
+            tabindex="-1"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square" id="icon-sound-on">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#FFD60A"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square" id="icon-sound-off" style="display:none">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#FF3B30"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="hud-icon-btn"
+            id="btn-pause"
+            aria-label="Jeda Permainan"
+            title="Jeda Permainan"
+            tabindex="-1"
+            hidden
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square">
+              <rect x="6" y="4" width="4" height="16" fill="#1A1A1A"></rect>
+              <rect x="14" y="4" width="4" height="16" fill="#1A1A1A"></rect>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="hud-icon-btn"
+            id="btn-reset-top"
+            aria-label="Ulangi Operasi"
+            title="Kembali ke Setup"
+            tabindex="-1"
+            hidden
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="square">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 1. TITLE SCREEN -->
+      <main id="screen-title" class="screen-view is-active" aria-label="Layar Utama Undercover">
+        <div class="title-stage">
+          <div class="title-copy-zone">
+            <!-- Bespoke Inline SVG Title Emblem Lockup -->
+            <svg class="title-emblem-svg" width="280" height="56" viewBox="0 0 280 56" aria-hidden="true">
+              <rect x="2" y="2" width="276" height="52" fill="#1A1A1A" />
+              <rect x="6" y="6" width="184" height="44" fill="#FF3B30" />
+              <rect x="194" y="6" width="80" height="44" fill="#FFD60A" />
+              <text x="18" y="34" fill="#FFFFFF" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="18" letter-spacing="1.5">OPERASI RAHASIA</text>
+              <text x="208" y="34" fill="#1A1A1A" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="18">3–15P</text>
+            </svg>
+
+            <h1 class="title-headline">UNDERCOVER<br />INDONESIA</h1>
+
+            <p class="title-sub">
+              Deduksi kata taktis satu perangkat untuk 3 hingga 15 pemain. Bagikan ponsel secara rahasia, berikan satu petunjuk lisan, dan tangkap penyusup sebelum mereka menguasai meja.
+            </p>
+
+            <div class="title-cta-row">
+              <button
+                type="button"
+                class="brutal-btn brutal-btn-primary"
+                id="btn-start-game"
+                data-start="true"
+                style="font-size: 1.15rem; padding: 16px 32px;"
+              >
+                MULAI OPERASI
+              </button>
+              <button
+                type="button"
+                class="brutal-btn brutal-btn-yellow"
+                id="btn-open-tutorial"
+                style="font-size: 1.05rem; padding: 16px 26px;"
+              >
+                CARA BERMAIN / TUTORIAL
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- 2. SETUP SCREEN -->
+      <section id="screen-setup" class="screen-view" aria-label="Persiapan Pemain dan Kata">
+        <div class="setup-grid">
+          <!-- Left Column: Player Roster (3 to 15 slots) -->
+          <div class="brutal-card">
+            <div class="section-bar">
+              <div>
+                <h2 style="font-size: 1.65rem;">DAFTAR AGEN</h2>
+                <p style="font-size: 0.88rem; color: var(--ink-muted);">3 hingga 15 pemain berbagi 1 perangkat secara bergantian</p>
+              </div>
+              <div class="hud-stat-box">
+                <span class="hud-kicker">TOTAL</span>
+                <span class="hud-hero-num tabular-nums" id="setup-player-count">4</span>
+                <span class="hud-kicker">/ 15</span>
+              </div>
+            </div>
+
+            <div class="setup-preset-toolbar">
+              <button type="button" class="brutal-btn brutal-btn-yellow" id="btn-add-player">
+                + TAMBAH AGEN
+              </button>
+              <button type="button" class="brutal-btn" id="btn-preset-4">4 PEMAIN</button>
+              <button type="button" class="brutal-btn" id="btn-preset-6">6 PEMAIN</button>
+              <button type="button" class="brutal-btn" id="btn-preset-8">8 PEMAIN</button>
+              <button type="button" class="brutal-btn" id="btn-preset-12">12 PEMAIN</button>
+            </div>
+
+            <div class="player-slots-grid" id="player-slots-container" role="list" aria-label="Slot Nama Pemain"></div>
+          </div>
+
+          <!-- Right Column: Role Configuration & AI Word Engine -->
+          <div style="display:flex; flex-direction:column; gap:24px;">
+            <div class="brutal-card">
+              <div class="section-bar">
+                <h2 style="font-size: 1.45rem;">KOMPOSISI PERAN</h2>
+              </div>
+
+              <div class="role-stepper-row">
+                <div class="role-label-with-img">
+                  <img
+                    src="/assets/undercover+game+civilians+role.webp"
+                    alt="Ilustrasi Peran Civilian"
+                    class="role-avatar-frame"
+                  />
+                  <div>
+                    <div style="font-weight:700;">CIVILIAN (WARGA)</div>
+                    <div style="font-size:0.8rem; color:var(--ink-muted);">Menerima kata utama yang sama</div>
+                  </div>
+                </div>
+                <span class="hud-hero-num tabular-nums" id="count-civilian">2</span>
+              </div>
+
+              <div class="role-stepper-row">
+                <div class="role-label-with-img">
+                  <img
+                    src="/assets/underover+role.webp"
+                    alt="Ilustrasi Peran Undercover"
+                    class="role-avatar-frame"
+                  />
+                  <div>
+                    <div style="font-weight:700;">UNDERCOVER (PENYUSUP)</div>
+                    <div style="font-size:0.8rem; color:var(--ink-muted);">Menerima kata samaran yang mirip</div>
+                  </div>
+                </div>
+                <div class="stepper-controls">
+                  <button type="button" class="brutal-btn stepper-btn" id="btn-uc-minus" aria-label="Kurangi Undercover">−</button>
+                  <span class="hud-hero-num tabular-nums" id="count-undercover" style="min-width:24px; text-align:center;">1</span>
+                  <button type="button" class="brutal-btn stepper-btn" id="btn-uc-plus" aria-label="Tambah Undercover">+</button>
+                </div>
+              </div>
+
+              <div class="role-stepper-row" style="border-bottom:none;">
+                <div class="role-label-with-img">
+                  <img
+                    src="/assets/undercover+game+mrwhite.webp"
+                    alt="Ilustrasi Peran Mr. White"
+                    class="role-avatar-frame"
+                  />
+                  <div>
+                    <div style="font-weight:700;">MR. WHITE (TANPA KATA)</div>
+                    <div style="font-size:0.8rem; color:var(--ink-muted);">Menang instan jika menebak kata Civilian saat tereliminasi</div>
+                  </div>
+                </div>
+                <div class="stepper-controls">
+                  <button type="button" class="brutal-btn stepper-btn" id="btn-mw-minus" aria-label="Kurangi Mr White">−</button>
+                  <span class="hud-hero-num tabular-nums" id="count-mrwhite" style="min-width:24px; text-align:center;">1</span>
+                  <button type="button" class="brutal-btn stepper-btn" id="btn-mw-plus" aria-label="Tambah Mr White">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="brutal-card">
+              <div class="section-bar">
+                <h2 style="font-size: 1.45rem;">MESIN KATA AI GEMINI</h2>
+                <span class="kicker-tag" style="font-size: 0.72rem; padding: 4px 8px;">AI AKTIF</span>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div>
+                  <label for="select-word-category" style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:6px; text-transform:uppercase;">
+                    PILIH KATEGORI KATA RAHASIA
+                  </label>
+                  <select id="select-word-category" class="brutal-select">
+                    <option value="Acak Umum (Semua Topik Populer Sehari-hari)">Acak Umum (Semua Topik Sehari-hari)</option>
+                    <option value="Makanan & Jajanan Populer Indonesia">Makanan &amp; Jajanan Populer</option>
+                    <option value="Minuman Segar & Warung Kopi">Minuman Segar &amp; Tongkrongan</option>
+                    <option value="Buah-buahan & Sayuran">Buah-buahan &amp; Sayuran</option>
+                    <option value="Benda & Perabotan di Rumah">Benda &amp; Perabotan Rumah</option>
+                    <option value="Hewan Peliharaan & Binatang Populer">Hewan &amp; Binatang Populer</option>
+                    <option value="Profesi & Pekerjaan Sehari-hari">Profesi &amp; Pekerjaan</option>
+                    <option value="Tempat Umum & Liburan">Tempat Umum &amp; Liburan</option>
+                    <option value="Transportasi & Kendaraan">Transportasi &amp; Kendaraan</option>
+                    <option value="Sekolah, Kampus & Alat Tulis">Sekolah, Kampus &amp; Alat Tulis</option>
+                    <option value="Pakaian, Alas Kaki & Aksesoris">Pakaian &amp; Aksesoris</option>
+                    <option value="HP, Aplikasi & Media Sosial">HP, Aplikasi &amp; Media Sosial</option>
+                    <option value="Olahraga, Hobi & Permainan">Olahraga, Hobi &amp; Permainan</option>
+                    <option value="CUSTOM">✨ KATEGORI KUSTOM (Ketik Sendiri)...</option>
+                  </select>
+                </div>
+
+                <div id="custom-category-wrap" hidden style="display:flex; flex-direction:column; gap:6px; padding:12px; border:3px solid #1A1A1A; background:#FFFDF9;">
+                  <label for="input-custom-category" style="font-weight:700; font-size:0.82rem; text-transform:uppercase; color:var(--alert-red);">
+                    TULIS TEMA / KATEGORI KUSTOM ANDA:
+                  </label>
+                  <input
+                    type="text"
+                    id="input-custom-category"
+                    class="brutal-input"
+                    placeholder="Contoh: Klub Sepak Bola, Anime Naruto, Nama Negara..."
+                    maxlength="60"
+                    autocomplete="off"
+                  />
+                  <span style="font-size:0.78rem; color:var(--ink-muted);">
+                    AI akan membuat sepasang kata populer yang relevan dengan tema di atas.
+                  </span>
+                </div>
+
+                <div>
+                  <label style="display:block; font-weight:700; font-size:0.85rem; margin-bottom:6px; text-transform:uppercase;">
+                    TINGKAT KESULITAN KATA
+                  </label>
+                  <div class="difficulty-grid" role="group" aria-label="Pilih Tingkat Kesulitan Kata">
+                    <button type="button" class="difficulty-btn diff-EASY" data-difficulty="EASY" aria-pressed="false">
+                      <span>MUDAH</span>
+                      <span class="difficulty-sub">Beda jelas</span>
+                    </button>
+                    <button type="button" class="difficulty-btn diff-NORMAL is-selected" data-difficulty="NORMAL" aria-pressed="true">
+                      <span>NORMAL</span>
+                      <span class="difficulty-sub">Mirip seimbang</span>
+                    </button>
+                    <button type="button" class="difficulty-btn diff-HARD" data-difficulty="HARD" aria-pressed="false">
+                      <span>SUSAH</span>
+                      <span class="difficulty-sub">Sangat mirip</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="setup-status-banner" class="inline-notice" hidden></div>
+
+                <button
+                  type="button"
+                  class="brutal-btn brutal-btn-primary"
+                  id="btn-launch-distribution"
+                  style="width:100%; font-size:1.1rem; padding:16px;"
+                >
+                  BAGIKAN PERAN RAHASIA
+                </button>
+
+                <button
+                  type="button"
+                  class="brutal-btn"
+                  id="btn-setup-back-title"
+                  style="width:100%;"
+                >
+                  ← KEMBALI KE LAYAR UTAMA
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ROLE DISTRIBUTION SCREEN (HIGH PRIVACY) -->
+      <section id="screen-distribute" class="screen-view" aria-label="Pembagian Peran Rahasia">
+        <div class="pass-stage">
+          <div class="privacy-vault-card">
+            <div class="agent-turn-kicker tabular-nums" id="reveal-turn-indicator">
+              GILIRAN AGEN 01 / 04
+            </div>
+
+            <h2 class="agent-turn-name" id="reveal-player-name">AGEN 1</h2>
+
+            <p style="font-size:0.95rem; max-width:44ch;" id="reveal-instruction-text">
+              Pastikan hanya pemain ini yang melihat layar ponsel. Tahan tombol di bawah untuk mengintip kata rahasia.
+            </p>
+
+            <div class="secret-word-box" id="secret-word-vault">
+              <img
+                id="vault-role-img"
+                class="role-avatar-lg"
+                src="/assets/undercover+game+mrwhite.webp"
+                alt="Peran Mr. White"
+                hidden
+              />
+              <span style="font-size:0.8rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;" id="vault-role-kicker">
+                STATUS TERKUNCI
+              </span>
+              <div class="secret-word-value" id="vault-secret-text">
+                ••••••••
+              </div>
+              <span style="font-size:0.85rem;" id="vault-sub-hint">
+                Tahan tombol di bawah untuk membuka brankas
+              </span>
+            </div>
+
+            <div style="width:100%; display:flex; flex-direction:column; gap:12px;">
+              <button
+                type="button"
+                class="brutal-btn brutal-btn-yellow hold-reveal-btn"
+                id="btn-tap-reveal"
+                style="width:100%; font-size:1.1rem; padding:18px;"
+              >
+                TAHAN UNTUK LIHAT PERAN
+              </button>
+
+              <button
+                type="button"
+                class="brutal-btn brutal-btn-dark"
+                id="btn-hide-pass"
+                style="width:100%; font-size:1.1rem; padding:18px; display:none;"
+              >
+                LANJUT &amp; OPER HP
+              </button>
+
+              <button
+                type="button"
+                class="brutal-btn"
+                id="btn-distribute-cancel"
+                style="width:100%;"
+              >
+                ← BATAL &amp; KEMBALI KE SETUP
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. INTERACTIVE ELIMINATION SCREEN -->
+      <section id="screen-elimination" class="screen-view" aria-label="Meja Eliminasi Taktis">
+        <div class="board-header-strip">
+          <div>
+            <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted);" id="board-category-label">
+              KATEGORI: KULINER
+            </div>
+            <h2 style="font-size:1.75rem;">DISKUSI &amp; ELIMINASI AGEN</h2>
+          </div>
+
+          <div class="board-header-actions">
+            <button type="button" class="brutal-btn" id="btn-next-round">
+              LANJUT RONDE BERIKUTNYA
+            </button>
+            <button type="button" class="brutal-btn brutal-btn-yellow" id="btn-peek-roles-host">
+              CEK ULANG KATA
+            </button>
+            <button type="button" class="brutal-btn brutal-btn-dark" id="btn-exit-game">
+              KELUAR / AKHIRI GAME
+            </button>
+          </div>
+        </div>
+
+        <div class="discussion-timer-panel" id="discussion-timer-panel" aria-label="Timer Diskusi">
+          <div class="timer-readout-group">
+            <div>
+              <div class="hud-kicker" id="timer-status-kicker">TIMER DISKUSI</div>
+              <div class="timer-clock-val tabular-nums" id="timer-clock-display">01:30</div>
+            </div>
+          </div>
+          <div class="timer-controls-group">
+            <button type="button" class="brutal-btn timer-preset-btn" data-timer-sec="60">60D</button>
+            <button type="button" class="brutal-btn timer-preset-btn is-active" data-timer-sec="90">90D</button>
+            <button type="button" class="brutal-btn timer-preset-btn" data-timer-sec="120">120D</button>
+            <button type="button" class="brutal-btn brutal-btn-yellow" id="btn-timer-toggle" style="min-height:40px; padding:6px 14px; font-size:0.85rem;">
+              MULAI TIMER
+            </button>
+            <button type="button" class="brutal-btn" id="btn-timer-reset" style="min-height:40px; padding:6px 12px; font-size:0.85rem;">
+              RESET
+            </button>
+          </div>
+        </div>
+
+        <div class="tactical-grid" id="elimination-players-grid" role="list" aria-label="Kartu Agen Aktif"></div>
+      </section>
+    </div>
+
+    <!-- MODAL 0: CONFIRM ELIMINATION MODAL -->
+    <div class="modal-backdrop" id="modal-confirm-eliminate" role="dialog" aria-modal="true" aria-labelledby="confirm-eliminate-title">
+      <div class="modal-card">
+        <div style="font-size:0.82rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--alert-red);">
+          VERIFIKASI KEPUTUSAN VOTASI
+        </div>
+        <h2 id="confirm-eliminate-title" style="font-size:2rem;">
+          KONFIRMASI ELIMINASI?
+        </h2>
+        <p style="font-size:1.02rem; font-weight:500;" id="confirm-eliminate-desc">
+          Apakah Anda benar-benar yakin ingin mengeliminasi agen ini dari permainan? Keputusan tidak dapat dibatalkan.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:4px;">
+          <button type="button" class="brutal-btn brutal-btn-primary" id="btn-confirm-eliminate-yes" style="flex:1;">
+            YA, ELIMINASI
+          </button>
+          <button type="button" class="brutal-btn brutal-btn-dark" id="btn-confirm-eliminate-no">
+            BATAL
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 0B: FULL-SCREEN DRAMATIC ELIMINATION REVEAL OVERLAY -->
+    <div class="eliminate-reveal-backdrop" id="modal-eliminate-reveal" role="dialog" aria-modal="true" aria-labelledby="elim-reveal-name">
+      <div class="eliminate-reveal-card">
+        <div class="agent-turn-kicker" id="elim-reveal-kicker">AGEN TERELIMINASI</div>
+        <h2 class="agent-turn-name" id="elim-reveal-name" style="margin-top:-8px;">AGEN 1</h2>
+        <img
+          id="elim-reveal-img"
+          class="reveal-role-hero-img"
+          src="/assets/undercover+game+civilians+role.webp"
+          alt="Peran Terungkap"
+        />
+        <div class="reveal-stamp-badge role-CIVILIAN" id="elim-reveal-role-badge">CIVILIAN</div>
+        <p id="elim-reveal-desc" style="font-size:1rem; font-weight:500; max-width:38ch;">
+          Identitas asli agen ini telah terungkap di depan meja!
+        </p>
+        <button type="button" class="brutal-btn brutal-btn-primary" id="btn-eliminate-reveal-next" style="width:100%; font-size:1.08rem; padding:16px;">
+          LANJUTKAN
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL 1: MR. WHITE SUDDEN-DEATH GUESS BOX -->
+    <div class="modal-backdrop" id="modal-mrwhite" role="dialog" aria-modal="true" aria-labelledby="mrwhite-modal-title">
+      <div class="modal-card modal-alert">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <img
+            src="/assets/undercover+game+mrwhite.webp"
+            alt="Ilustrasi Mr. White"
+            class="role-avatar-lg"
+          />
+          <div>
+            <div style="font-size:0.85rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;">
+              SUDDEN DEATH // KESEMPATAN TERAKHIR
+            </div>
+            <h2 id="mrwhite-modal-title" style="font-size:2.1rem;">
+              MR. WHITE TERTANGKAP!
+            </h2>
+          </div>
+        </div>
+        <p style="font-size:1rem; font-weight:500;" id="mrwhite-caught-desc">
+          Agen ini adalah Mr. White! Jika ia berhasil menebak kata rahasia milik Civilian sekarang, Mr. White langsung menang mutlak.
+        </p>
+
+        <form id="form-mrwhite-guess" style="display:flex; flex-direction:column; gap:14px;">
+          <label for="input-mrwhite-guess" style="font-weight:700; font-size:0.9rem; text-transform:uppercase;">
+            TEBAK KATA MILIK CIVILIAN:
+          </label>
+          <input
+            type="text"
+            id="input-mrwhite-guess"
+            class="brutal-input"
+            placeholder="Ketik tebakan kata Civilian..."
+            autocomplete="off"
+            required
+          />
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button type="submit" class="brutal-btn brutal-btn-yellow" style="flex:1;">
+              KONFIRMASI TEBAKAN
+            </button>
+            <button type="button" class="brutal-btn brutal-btn-dark" id="btn-mrwhite-skip">
+              MENYERAH (LEWATI)
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL 2: RE-PEEK WORD MODAL (FOR FORGETFUL PLAYER) -->
+    <div class="modal-backdrop" id="modal-repeek" role="dialog" aria-modal="true" aria-labelledby="repeek-modal-title">
+      <div class="modal-card">
+        <h2 id="repeek-modal-title" style="font-size:1.75rem;">INTIP ULANG KATA AGEN</h2>
+        <p style="font-size:0.92rem; color:var(--ink-muted);">
+          Pilih namamu jika lupa kata rahasiamu. Kata otomatis disembunyikan dalam 4 detik atau saat nama diganti.
+        </p>
+        <select id="select-repeek-player" class="brutal-select" aria-label="Pilih Agen untuk Cek Kata"></select>
+        <div class="secret-word-box" id="repeek-result-box" style="min-height:132px;">
+          <span style="font-size:0.78rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;" id="repeek-role-kicker">
+            STATUS TERKUNCI
+          </span>
+          <div class="secret-word-value" id="repeek-word-val">••••••••</div>
+          <span style="font-size:0.82rem;" id="repeek-sub-hint">
+            Pastikan hanya pemain terpilih yang melihat layar
+          </span>
+        </div>
+        <div class="countdown-track" id="repeek-countdown-wrap" hidden>
+          <div class="countdown-fill" id="repeek-countdown-bar"></div>
+        </div>
+        <div style="display:flex; gap:12px;">
+          <button type="button" class="brutal-btn brutal-btn-yellow" id="btn-repeek-show" style="flex:1;">
+            TAMPILKAN KATA SAYA
+          </button>
+          <button type="button" class="brutal-btn brutal-btn-dark" id="btn-repeek-close">
+            TUTUP
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 3: PAUSE MODAL -->
+    <div class="modal-backdrop" id="modal-pause" role="dialog" aria-modal="true" aria-labelledby="pause-modal-title">
+      <div class="modal-card">
+        <div style="font-size:0.82rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted);">
+          OPERASI DIJEDA
+        </div>
+        <h2 id="pause-modal-title" style="font-size:2.1rem;">PERMAINAN DIHENTIKAN SEMENTARA</h2>
+        <div class="modal-stat-grid">
+          <div class="modal-stat-tile">
+            <div class="hud-kicker">RONDE</div>
+            <div class="hud-hero-num tabular-nums" id="pause-stat-round">1</div>
+          </div>
+          <div class="modal-stat-tile">
+            <div class="hud-kicker">AGEN AKTIF</div>
+            <div class="hud-hero-num tabular-nums" id="pause-stat-alive">4</div>
+          </div>
+          <div class="modal-stat-tile">
+            <div class="hud-kicker">PENYUSUP</div>
+            <div class="hud-hero-num tabular-nums" id="pause-stat-infiltrators">1</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <button type="button" class="brutal-btn brutal-btn-primary" id="btn-pause-resume" style="flex:1;">
+            LANJUTKAN (RESUME)
+          </button>
+          <button type="button" class="brutal-btn" id="btn-pause-restart">
+            ATUR ULANG
+          </button>
+          <button type="button" class="brutal-btn brutal-btn-dark" id="btn-pause-title">
+            LAYAR UTAMA
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 4: VICTORY / GAME OVER MODAL -->
+    <div class="modal-backdrop" id="modal-gameover" role="dialog" aria-modal="true" aria-labelledby="gameover-modal-title">
+      <div class="modal-card">
+        <div style="font-size:0.85rem; font-weight:700; text-transform:uppercase; color:var(--alert-red);" id="gameover-kicker">
+          LAPORAN AKHIR OPERASI
+        </div>
+        <h2 id="gameover-modal-title" style="font-size:2.3rem;">CIVILIAN MENANG!</h2>
+        <p id="gameover-reason-text" style="font-size:1rem; font-weight:500;"></p>
+
+        <div class="modal-stat-grid">
+          <div class="modal-stat-tile" style="background-color:var(--signal-yellow);">
+            <div class="hud-kicker">KATA CIVILIAN</div>
+            <div class="hud-hero-num" id="gameover-word-civ" style="font-size:1.15rem;">KETOPRAK</div>
+          </div>
+          <div class="modal-stat-tile" style="background-color:var(--alert-red); color:#FFFFFF;">
+            <div class="hud-kicker" style="color:#FFD60A;">KATA UNDERCOVER</div>
+            <div class="hud-hero-num" id="gameover-word-uc" style="font-size:1.15rem; color:#FFFFFF;">GADO-GADO</div>
+          </div>
+          <div class="modal-stat-tile">
+            <div class="hud-kicker">TOTAL RONDE</div>
+            <div class="hud-hero-num tabular-nums" id="gameover-stat-rounds">1</div>
+          </div>
+        </div>
+
+        <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted); margin-bottom:-6px;">
+          HASIL AGEN &amp; PEROLEHAN POIN RONDE INI
+        </div>
+        <div class="dossier-reveal-list" id="gameover-dossier-list" aria-label="Identitas Seluruh Pemain"></div>
+
+        <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--ink-muted); margin-bottom:-6px;">
+          KLASEMEN RANKING KESELURUHAN
+        </div>
+        <div class="ranking-list" id="gameover-ranking-list" aria-label="Klasemen Poin Pemain" style="max-height:175px;"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+          <button
+            type="button"
+            class="brutal-btn brutal-btn-primary"
+            id="btn-play-again"
+            data-start="true"
+            style="flex:1; font-size:1.1rem;"
+          >
+            MAIN LAGI (RONDE BARU)
+          </button>
+          <button type="button" class="brutal-btn brutal-btn-yellow" id="btn-gameover-ranking">
+            LIHAT RANKING
+          </button>
+          <button type="button" class="brutal-btn" id="btn-gameover-setup">
+            UBAH DAFTAR AGEN
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 5: TUTORIAL / CARA BERMAIN MODAL -->
+    <div class="modal-backdrop" id="modal-tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorial-modal-title">
+      <div class="modal-card" style="max-width:600px; gap:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <span class="kicker-tag" style="font-size:0.72rem; padding:3px 8px;">PANDUAN SINGKAT</span>
+          <span style="font-size:0.78rem; font-weight:700; color:var(--ink-muted);">3–15 PEMAIN · 1 HP</span>
+        </div>
+
+        <h2 id="tutorial-modal-title" style="font-size:1.55rem;">
+          CARA BERMAIN UNDERCOVER
+        </h2>
+
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:0.86rem; line-height:1.4;">
+          <div style="border:3px solid #1A1A1A; background:#FFFDF9; padding:10px 12px;">
+            <div style="font-weight:700; text-transform:uppercase; margin-bottom:8px; color:var(--alert-red);">
+              1. TIGA PERAN RAHASIA
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div class="tutorial-role-row">
+                <img src="/assets/undercover+game+civilians+role.webp" alt="Civilian" class="role-avatar-sm" />
+                <div><strong>CIVILIAN (Warga):</strong> Mayoritas pemain, mendapat 1 kata rahasia yang sama (misal: <em>Bakso</em>).</div>
+              </div>
+              <div class="tutorial-role-row">
+                <img src="/assets/underover+role.webp" alt="Undercover" class="role-avatar-sm" />
+                <div><strong>UNDERCOVER (Penyusup):</strong> Mendapat kata yang mirip (misal: <em>Mie Ayam</em>). Kamu tidak tahu apakah kamu Civilian atau Undercover!</div>
+              </div>
+              <div class="tutorial-role-row">
+                <img src="/assets/undercover+game+mrwhite.webp" alt="Mr. White" class="role-avatar-sm" />
+                <div><strong>MR. WHITE:</strong> Tanpa kata sama sekali! Dengarkan petunjuk pemain lain &amp; berpura-puralah tahu katanya.</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="border:3px solid #1A1A1A; background:#FFFDF9; padding:10px 12px;">
+            <div style="font-weight:700; text-transform:uppercase; margin-bottom:4px;">
+              2. ALUR PERMAINAN DI MEJA
+            </div>
+            <ol style="margin:0; padding-left:16px; display:flex; flex-direction:column; gap:3px;">
+              <li><strong>Intip Kata Bergantian:</strong> Oper HP ke tiap pemain sesuai nama di layar untuk melihat kata rahasia masing-masing.</li>
+              <li><strong>Sebutkan 1 Petunjuk:</strong> Sesuai nomor urut, sebutkan 1 petunjuk lisan tentang katamu (dilarang menyebut katanya langsung).</li>
+              <li><strong>Diskusi &amp; Eliminasi:</strong> Berdiskusilah lalu tekan <strong>ELIMINASI</strong> pada pemain yang paling mencurigakan.</li>
+            </ol>
+          </div>
+
+          <div style="border:3px solid #1A1A1A; background:var(--signal-yellow); padding:10px 12px;">
+            <div style="font-weight:700; text-transform:uppercase; margin-bottom:3px;">
+              3. SYARAT KEMENANGAN &amp; POIN RANKING
+            </div>
+            <div style="font-size:0.84rem; font-weight:500;">
+              • <strong>Civilian (+2 Poin):</strong> Berhasil mengeliminasi semua Undercover &amp; Mr. White.<br />
+              • <strong>Mr. White (+6 Poin):</strong> Bertahan hingga tersisa 1 Civilian, atau menebak kata Civilian dengan benar saat tereliminasi.<br />
+              • <strong>Undercover (+10 Poin):</strong> Berhasil bertahan hingga akhir sampai hanya tersisa 1 Civilian.
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:2px;">
+          <button type="button" class="brutal-btn brutal-btn-primary" id="btn-tutorial-start" style="flex:1;">
+            MULAI OPERASI SEKARANG
+          </button>
+          <button type="button" class="brutal-btn brutal-btn-dark" id="btn-tutorial-close">
+            TUTUP
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL 6: RANKING / LEADERBOARD MODAL -->
+    <div class="modal-backdrop" id="modal-ranking" role="dialog" aria-modal="true" aria-labelledby="ranking-modal-title">
+      <div class="modal-card" style="max-width:620px; gap:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <span class="kicker-tag" style="font-size:0.72rem; padding:3px 8px;">KLASEMEN POIN</span>
+          <span style="font-size:0.78rem; font-weight:700; color:var(--ink-muted);">AKUMULASI RONDE</span>
+        </div>
+
+        <h2 id="ranking-modal-title" style="font-size:1.75rem;">
+          PAPAN PERINGKAT AGEN
+        </h2>
+
+        <div class="modal-stat-grid">
+          <div class="modal-stat-tile" style="background:#FFFDF9; padding:10px; display:flex; flex-direction:column; align-items:center; gap:6px;">
+            <img src="/assets/undercover+game+civilians+role.webp" alt="Civilian" class="role-avatar-sm" />
+            <div>
+              <div class="hud-kicker">CIVILIAN</div>
+              <div class="hud-hero-num tabular-nums" style="font-size:1.15rem;">+2 POIN</div>
+            </div>
+          </div>
+          <div class="modal-stat-tile" style="background:var(--signal-yellow); padding:10px; display:flex; flex-direction:column; align-items:center; gap:6px;">
+            <img src="/assets/undercover+game+mrwhite.webp" alt="Mr. White" class="role-avatar-sm" />
+            <div>
+              <div class="hud-kicker">MR. WHITE</div>
+              <div class="hud-hero-num tabular-nums" style="font-size:1.15rem;">+6 POIN</div>
+            </div>
+          </div>
+          <div class="modal-stat-tile" style="background:var(--alert-red); color:#FFFFFF; padding:10px; display:flex; flex-direction:column; align-items:center; gap:6px;">
+            <img src="/assets/underover+role.webp" alt="Undercover" class="role-avatar-sm" />
+            <div>
+              <div class="hud-kicker" style="color:#FFD60A;">UNDERCOVER</div>
+              <div class="hud-hero-num tabular-nums" style="font-size:1.15rem; color:#FFFFFF;">+10 POIN</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ranking-list" id="ranking-modal-list" aria-label="Daftar Peringkat Pemain"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="brutal-btn brutal-btn-dark" id="btn-ranking-close" style="flex:1;">
+            TUTUP
+          </button>
+          <button type="button" class="brutal-btn" id="btn-ranking-reset">
+            RESET PERINGKAT
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const DEFAULT_NAMES = [
+          'Budi', 'Siti', 'Agus', 'Dewi', 'Rudi',
+          'Putri', 'Fajar', 'Lestari', 'Reza', 'Nadia',
+          'Hendra', 'Maya', 'Dimas', 'Rina', 'Bayu'
+        ];
+
+        const ROLE_WIN_POINTS = {
+          CIVILIAN: 2,
+          MR_WHITE: 6,
+          UNDERCOVER: 10
+        };
+
+        const ROLE_IMAGES = {
+          CIVILIAN: '/assets/undercover+game+civilians+role.webp',
+          UNDERCOVER: '/assets/underover+role.webp',
+          MR_WHITE: '/assets/undercover+game+mrwhite.webp'
+        };
+
+        const ROLE_LABELS = {
+          CIVILIAN: 'CIVILIAN',
+          UNDERCOVER: 'UNDERCOVER',
+          MR_WHITE: 'MR. WHITE'
+        };
+
+        const DIFFICULTY_META = {
+          EASY: { label: 'MUDAH', sub: 'Beda jelas' },
+          NORMAL: { label: 'NORMAL', sub: 'Mirip seimbang' },
+          HARD: { label: 'SUSAH', sub: 'Sangat mirip' }
+        };
+
+        const state = {
+          shellState: 'title',
+          subView: 'title',
+          muted: false,
+          playerNames: ['Budi', 'Siti', 'Agus', 'Dewi'],
+          roleCounts: { civilians: 3, undercovers: 1, mrWhites: 0 },
+          difficulty: 'NORMAL',
+          wordPair: null,
+          usedWords: [],
+          players: [],
+          clueDrafts: {},
+          revealIndex: 0,
+          isRoleRevealed: false,
+          hasPeekedCurrent: false,
+          isSpaceHeld: false,
+          revealTimerId: null,
+          repeekTimerId: null,
+          revealCountdownStart: 0,
+          round: 1,
+          discussionTimerDuration: 90,
+          discussionTimerLeft: 90,
+          discussionTimerRunning: false,
+          discussionTimerId: null,
+          pendingEliminateId: null,
+          pendingMrWhiteId: null,
+          pendingRevealOutcome: null,
+          matchScored: false,
+          hasSessionStarted: false,
+          leaderboard: {},
+          resetConfirmTimer: null,
+          fetchRequestId: 0,
+          activeFetchController: null,
+          lastNextRoundAt: 0
+        };
+
+        function resetSessionRanking() {
+          state.hasSessionStarted = false;
+          state.leaderboard = {};
+        }
+
+        function resetPendingActionIds() {
+          state.pendingEliminateId = null;
+          state.pendingMrWhiteId = null;
+          state.pendingRevealOutcome = null;
+        }
+
+        function formatTimer(seconds) {
+          const safe = Math.max(0, Math.floor(seconds));
+          const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+          const secs = String(safe % 60).padStart(2, '0');
+          return mins + ':' + secs;
+        }
+
+        function stopDiscussionTimer() {
+          if (state.discussionTimerId) {
+            clearInterval(state.discussionTimerId);
+            state.discussionTimerId = null;
+          }
+          state.discussionTimerRunning = false;
+        }
+
+        function renderDiscussionTimer() {
+          const panel = document.getElementById('discussion-timer-panel');
+          const display = document.getElementById('timer-clock-display');
+          const kicker = document.getElementById('timer-status-kicker');
+          const toggleBtn = document.getElementById('btn-timer-toggle');
+          if (!panel || !display || !toggleBtn || !kicker) return;
+
+          display.textContent = formatTimer(state.discussionTimerLeft);
+          panel.classList.remove('is-warning', 'is-done');
+          if (state.discussionTimerLeft <= 0) {
+            panel.classList.add('is-done');
+            kicker.textContent = 'WAKTU HABIS! SAATNYA VOTING';
+            toggleBtn.textContent = 'ULANGI';
+          } else if (state.discussionTimerLeft <= 10) {
+            panel.classList.add('is-warning');
+            kicker.textContent = 'SEGERA PUTUSKAN VOTING!';
+            toggleBtn.textContent = state.discussionTimerRunning ? 'JEDA' : 'LANJUT';
+          } else {
+            kicker.textContent = state.discussionTimerRunning ? 'DISKUSI BERJALAN' : 'TIMER DISKUSI';
+            toggleBtn.textContent = state.discussionTimerRunning
+              ? 'JEDA'
+              : state.discussionTimerLeft < state.discussionTimerDuration
+              ? 'LANJUT'
+              : 'MULAI TIMER';
+          }
+
+          document.querySelectorAll('.timer-preset-btn').forEach((btn) => {
+            btn.classList.toggle(
+              'is-active',
+              Number(btn.dataset.timerSec) === state.discussionTimerDuration
+            );
+          });
+        }
+
+        function resetDiscussionTimer(nextDuration) {
+          stopDiscussionTimer();
+          if (typeof nextDuration === 'number' && nextDuration > 0) {
+            state.discussionTimerDuration = nextDuration;
+          }
+          state.discussionTimerLeft = state.discussionTimerDuration;
+          renderDiscussionTimer();
+        }
+
+        function toggleDiscussionTimer() {
+          playTone('click');
+          if (state.discussionTimerRunning) {
+            stopDiscussionTimer();
+            renderDiscussionTimer();
+            return;
+          }
+          if (state.discussionTimerLeft <= 0) {
+            state.discussionTimerLeft = state.discussionTimerDuration;
+          }
+          state.discussionTimerRunning = true;
+          renderDiscussionTimer();
+          state.discussionTimerId = setInterval(() => {
+            if (state.shellState !== 'playing' || state.subView !== 'elimination') {
+              stopDiscussionTimer();
+              return;
+            }
+            state.discussionTimerLeft = Math.max(0, state.discussionTimerLeft - 1);
+            if (state.discussionTimerLeft > 0 && state.discussionTimerLeft <= 5) {
+              playTone('tick');
+            } else if (state.discussionTimerLeft === 0) {
+              stopDiscussionTimer();
+              playTone('alarm');
+            }
+            renderDiscussionTimer();
+          }, 1000);
+        }
+
+        function cancelPendingFetch() {
+          state.fetchRequestId += 1;
+          if (state.activeFetchController) {
+            try {
+              state.activeFetchController.abort();
+            } catch (_e) {}
+            state.activeFetchController = null;
+          }
+          const launchBtn = document.getElementById('btn-launch-distribution');
+          const playAgainBtn = document.getElementById('btn-play-again');
+          if (launchBtn) launchBtn.disabled = false;
+          if (playAgainBtn) playAgainBtn.disabled = false;
+        }
+
+        function clearRepeekCountdown() {
+          if (state.repeekTimerId) {
+            clearInterval(state.repeekTimerId);
+            state.repeekTimerId = null;
+          }
+          const wrap = document.getElementById('repeek-countdown-wrap');
+          if (wrap) wrap.hidden = true;
+        }
+
+        function resetRepeekDisplay(messageText) {
+          clearRepeekCountdown();
+          const box = document.getElementById('repeek-result-box');
+          if (box) box.className = 'secret-word-box';
+          const kicker = document.getElementById('repeek-role-kicker');
+          if (kicker) kicker.textContent = 'STATUS TERKUNCI';
+          const val = document.getElementById('repeek-word-val');
+          if (val) val.textContent = messageText || '••••••••';
+          const hint = document.getElementById('repeek-sub-hint');
+          if (hint) hint.textContent = 'Pastikan hanya pemain terpilih yang melihat layar';
+        }
+
+        function hideSetupBanner() {
+          const banner = document.getElementById('setup-status-banner');
+          if (banner) banner.hidden = true;
+        }
+
+        function showSetupError(message) {
+          const banner = document.getElementById('setup-status-banner');
+          if (!banner) return;
+          banner.hidden = false;
+          banner.style.backgroundColor = 'var(--alert-red)';
+          banner.style.color = '#FFFFFF';
+          banner.textContent = message;
+        }
+
+        function findDuplicatePlayerName() {
+          const seen = new Set();
+          for (let i = 0; i < state.playerNames.length; i++) {
+            const cleanName = (state.playerNames[i] || '').trim() || 'Agen ' + (i + 1);
+            const key = cleanName.toLowerCase();
+            if (seen.has(key)) {
+              return cleanName;
+            }
+            seen.add(key);
+          }
+          return null;
+        }
+
+        // Web Audio Procedural Synth
+        let audioCtx = null;
+        function playTone(type, delaySeconds) {
+          if (state.muted) return;
+          try {
+            if (!audioCtx) {
+              const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+              if (!AudioContextClass) return;
+              audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+              audioCtx.resume();
+            }
+            const delay = typeof delaySeconds === 'number' && delaySeconds > 0 ? delaySeconds : 0;
+            const now = audioCtx.currentTime + delay;
+
+            if (type === 'buzz') {
+              const buzzGain = audioCtx.createGain();
+              const filter = audioCtx.createBiquadFilter();
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(1400, now);
+
+              const osc1 = audioCtx.createOscillator();
+              const osc2 = audioCtx.createOscillator();
+              osc1.type = 'sawtooth';
+              osc2.type = 'square';
+              osc1.frequency.setValueAtTime(112, now);
+              osc2.frequency.setValueAtTime(119, now);
+              osc1.frequency.linearRampToValueAtTime(96, now + 0.38);
+              osc2.frequency.linearRampToValueAtTime(102, now + 0.38);
+
+              buzzGain.gain.setValueAtTime(0.001, now);
+              buzzGain.gain.linearRampToValueAtTime(0.16, now + 0.02);
+              buzzGain.gain.setValueAtTime(0.16, now + 0.28);
+              buzzGain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+              osc1.connect(filter);
+              osc2.connect(filter);
+              filter.connect(buzzGain);
+              buzzGain.connect(audioCtx.destination);
+
+              osc1.start(now);
+              osc2.start(now);
+              osc1.stop(now + 0.42);
+              osc2.stop(now + 0.42);
+              return;
+            }
+
+            if (type === 'ting') {
+              const notes = [
+                { freq: 1046.5, at: 0, dur: 0.14, gain: 0.14 },
+                { freq: 1318.51, at: 0.08, dur: 0.14, gain: 0.14 },
+                { freq: 1567.98, at: 0.16, dur: 0.16, gain: 0.15 },
+                { freq: 2093.0, at: 0.24, dur: 0.62, gain: 0.2 }
+              ];
+              notes.forEach((n) => {
+                const startAt = now + n.at;
+                const noteOsc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
+                noteOsc.type = 'sine';
+                noteOsc.frequency.setValueAtTime(n.freq, startAt);
+                noteGain.gain.setValueAtTime(0.001, startAt);
+                noteGain.gain.linearRampToValueAtTime(n.gain, startAt + 0.012);
+                noteGain.gain.exponentialRampToValueAtTime(0.001, startAt + n.dur);
+                noteOsc.connect(noteGain);
+                noteGain.connect(audioCtx.destination);
+                noteOsc.start(startAt);
+                noteOsc.stop(startAt + n.dur + 0.02);
+              });
+
+              const shimmerAt = now + 0.24;
+              const shimmerOsc = audioCtx.createOscillator();
+              const shimmerGain = audioCtx.createGain();
+              shimmerOsc.type = 'triangle';
+              shimmerOsc.frequency.setValueAtTime(4186.0, shimmerAt);
+              shimmerGain.gain.setValueAtTime(0.001, shimmerAt);
+              shimmerGain.gain.linearRampToValueAtTime(0.055, shimmerAt + 0.01);
+              shimmerGain.gain.exponentialRampToValueAtTime(0.001, shimmerAt + 0.34);
+              shimmerOsc.connect(shimmerGain);
+              shimmerGain.connect(audioCtx.destination);
+              shimmerOsc.start(shimmerAt);
+              shimmerOsc.stop(shimmerAt + 0.36);
+              return;
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'click') {
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(220, now);
+              osc.frequency.exponentialRampToValueAtTime(90, now + 0.045);
+              gain.gain.setValueAtTime(0.12, now);
+              gain.gain.linearRampToValueAtTime(0.01, now + 0.045);
+              osc.start(now);
+              osc.stop(now + 0.05);
+            } else if (type === 'reveal') {
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(310, now);
+              osc.frequency.exponentialRampToValueAtTime(620, now + 0.14);
+              gain.gain.setValueAtTime(0.16, now);
+              gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+              osc.start(now);
+              osc.stop(now + 0.16);
+            } else if (type === 'eliminate') {
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(190, now);
+              osc.frequency.linearRampToValueAtTime(75, now + 0.22);
+              gain.gain.setValueAtTime(0.18, now);
+              gain.gain.linearRampToValueAtTime(0.01, now + 0.24);
+              osc.start(now);
+              osc.stop(now + 0.25);
+            } else if (type === 'tick') {
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(880, now);
+              gain.gain.setValueAtTime(0.11, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+              osc.start(now);
+              osc.stop(now + 0.09);
+            } else if (type === 'alarm') {
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(740, now);
+              osc.frequency.setValueAtTime(987, now + 0.12);
+              osc.frequency.setValueAtTime(740, now + 0.24);
+              osc.frequency.setValueAtTime(987, now + 0.36);
+              gain.gain.setValueAtTime(0.16, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+              osc.start(now);
+              osc.stop(now + 0.58);
+            } else if (type === 'victory') {
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(330, now);
+              osc.frequency.setValueAtTime(440, now + 0.09);
+              osc.frequency.setValueAtTime(660, now + 0.18);
+              gain.gain.setValueAtTime(0.15, now);
+              gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+              osc.start(now);
+              osc.stop(now + 0.36);
+            }
+          } catch (_e) {}
+        }
+
+        // DOM Elements
+        const screens = {
+          title: document.getElementById('screen-title'),
+          setup: document.getElementById('screen-setup'),
+          distribute: document.getElementById('screen-distribute'),
+          elimination: document.getElementById('screen-elimination')
+        };
+
+        const modals = {
+          confirmEliminate: document.getElementById('modal-confirm-eliminate'),
+          eliminateReveal: document.getElementById('modal-eliminate-reveal'),
+          mrwhite: document.getElementById('modal-mrwhite'),
+          repeek: document.getElementById('modal-repeek'),
+          pause: document.getElementById('modal-pause'),
+          gameover: document.getElementById('modal-gameover'),
+          tutorial: document.getElementById('modal-tutorial'),
+          ranking: document.getElementById('modal-ranking')
+        };
+
+        function setShellState(nextState) {
+          state.shellState = nextState;
+          document.body.dataset.state = nextState;
+        }
+
+        function showSubView(viewName) {
+          state.subView = viewName;
+          Object.keys(screens).forEach((k) => {
+            screens[k].classList.toggle('is-active', k === viewName);
+          });
+          updateHudBar();
+        }
+
+        function closeAllModals() {
+          Object.keys(modals).forEach((k) => {
+            modals[k].classList.remove('is-open');
+          });
+        }
+
+        function updateHudBar() {
+          const phaseLabel = document.getElementById('hud-phase-label');
+          const roundBox = document.getElementById('hud-round-box');
+          const aliveBox = document.getElementById('hud-alive-box');
+          const infBox = document.getElementById('hud-infiltrator-box');
+          const navBackBtn = document.getElementById('btn-nav-back');
+          const navBackLabel = document.getElementById('hud-nav-back-label');
+          const rankingTopBtn = document.getElementById('btn-ranking-top');
+          const pauseBtn = document.getElementById('btn-pause');
+          const resetBtn = document.getElementById('btn-reset-top');
+
+          if (state.subView === 'title') {
+            phaseLabel.textContent = 'SIAGA';
+            roundBox.hidden = true;
+            aliveBox.hidden = true;
+            infBox.hidden = true;
+            navBackBtn.hidden = true;
+            rankingTopBtn.hidden = true;
+            pauseBtn.hidden = true;
+            resetBtn.hidden = true;
+          } else if (state.subView === 'setup') {
+            phaseLabel.textContent = 'PERSIAPAN';
+            roundBox.hidden = true;
+            aliveBox.hidden = false;
+            infBox.hidden = false;
+            navBackBtn.hidden = false;
+            navBackLabel.textContent = 'LAYAR UTAMA';
+            rankingTopBtn.hidden = !state.hasSessionStarted;
+            pauseBtn.hidden = true;
+            resetBtn.hidden = true;
+            document.getElementById('hud-alive-val').textContent = String(state.playerNames.length);
+            document.getElementById('hud-infiltrator-val').textContent = String(
+              state.roleCounts.undercovers + state.roleCounts.mrWhites
+            );
+          } else if (state.subView === 'distribute') {
+            phaseLabel.textContent = 'DISTRIBUSI';
+            roundBox.hidden = false;
+            aliveBox.hidden = false;
+            infBox.hidden = false;
+            navBackBtn.hidden = false;
+            navBackLabel.textContent = 'KE SETUP';
+            rankingTopBtn.hidden = !state.hasSessionStarted;
+            pauseBtn.hidden = false;
+            resetBtn.hidden = false;
+            document.getElementById('hud-round-val').textContent = '1';
+            document.getElementById('hud-alive-val').textContent = String(state.players.length);
+            document.getElementById('hud-infiltrator-val').textContent = String(
+              state.roleCounts.undercovers + state.roleCounts.mrWhites
+            );
+          } else if (state.subView === 'elimination') {
+            phaseLabel.textContent = 'INVESTIGASI';
+            roundBox.hidden = false;
+            aliveBox.hidden = false;
+            infBox.hidden = false;
+            navBackBtn.hidden = false;
+            navBackLabel.textContent = 'KELUAR';
+            rankingTopBtn.hidden = !state.hasSessionStarted;
+            pauseBtn.hidden = false;
+            resetBtn.hidden = false;
+            const active = state.players.filter((p) => !p.eliminated);
+            const activeInf = active.filter((p) => p.role !== 'CIVILIAN');
+            document.getElementById('hud-round-val').textContent = String(state.round);
+            document.getElementById('hud-alive-val').textContent = String(active.length);
+            document.getElementById('hud-infiltrator-val').textContent = String(activeInf.length);
+          }
+        }
+
+        function recalculateRecommendedRoles() {
+          const total = state.playerNames.length;
+          let uc = 1;
+          let mw = total >= 5 ? 1 : 0;
+          if (total >= 7 && total <= 10) {
+            uc = 2;
+            mw = 1;
+          } else if (total >= 11) {
+            uc = 3;
+            mw = 2;
+          }
+          const civ = total - uc - mw;
+          state.roleCounts = { civilians: civ, undercovers: uc, mrWhites: mw };
+          renderRoleCounts();
+        }
+
+        function renderRoleCounts() {
+          const total = state.playerNames.length;
+          state.roleCounts.civilians = total - state.roleCounts.undercovers - state.roleCounts.mrWhites;
+          document.getElementById('count-civilian').textContent = String(state.roleCounts.civilians);
+          document.getElementById('count-undercover').textContent = String(state.roleCounts.undercovers);
+          document.getElementById('count-mrwhite').textContent = String(state.roleCounts.mrWhites);
+
+          const maxInfiltrators = Math.max(1, Math.floor((total - 1) / 2));
+          const currentInfiltrators = state.roleCounts.undercovers + state.roleCounts.mrWhites;
+
+          document.getElementById('btn-uc-minus').disabled =
+            state.roleCounts.undercovers <= 1 && state.roleCounts.mrWhites === 0
+              ? true
+              : state.roleCounts.undercovers <= 0;
+          document.getElementById('btn-uc-plus').disabled = currentInfiltrators >= maxInfiltrators;
+
+          document.getElementById('btn-mw-minus').disabled =
+            state.roleCounts.mrWhites <= 0 ||
+            (state.roleCounts.mrWhites === 1 && state.roleCounts.undercovers === 0);
+          document.getElementById('btn-mw-plus').disabled = currentInfiltrators >= maxInfiltrators;
+          updateHudBar();
+        }
+
+        function renderPlayerSlots() {
+          const container = document.getElementById('player-slots-container');
+          container.innerHTML = '';
+          document.getElementById('setup-player-count').textContent = String(state.playerNames.length);
+          document.getElementById('btn-add-player').disabled = state.playerNames.length >= 15;
+
+          state.playerNames.forEach((name, idx) => {
+            const row = document.createElement('div');
+            row.className = 'player-slot-item';
+            row.setAttribute('role', 'listitem');
+
+            const num = document.createElement('span');
+            num.className = 'player-slot-index tabular-nums';
+            num.textContent = String(idx + 1).padStart(2, '0');
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'player-slot-input';
+            input.value = name;
+            input.placeholder = 'Nama Agen ' + (idx + 1);
+            input.setAttribute('aria-label', 'Nama Agen ' + (idx + 1));
+            const ptsBadge = document.createElement('span');
+            ptsBadge.className = 'point-badge is-win';
+            ptsBadge.title = 'Total Poin Peringkat';
+
+            const syncBadge = (rawName) => {
+              const entry = state.leaderboard[(rawName || '').trim().toLowerCase()];
+              if (entry && entry.totalPoints > 0) {
+                ptsBadge.textContent = entry.totalPoints + ' PT';
+                ptsBadge.hidden = false;
+              } else {
+                ptsBadge.hidden = true;
+              }
+            };
+            syncBadge(name);
+
+            input.addEventListener('input', (e) => {
+              state.playerNames[idx] = e.target.value;
+              syncBadge(e.target.value);
+              hideSetupBanner();
+            });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'player-slot-remove';
+            removeBtn.textContent = '×';
+            removeBtn.setAttribute('aria-label', 'Hapus ' + (name || 'Agen ' + (idx + 1)));
+            removeBtn.disabled = state.playerNames.length <= 3;
+            removeBtn.addEventListener('click', () => {
+              if (state.playerNames.length <= 3) return;
+              playTone('click');
+              state.playerNames.splice(idx, 1);
+              recalculateRecommendedRoles();
+              renderPlayerSlots();
+            });
+
+            row.appendChild(num);
+            row.appendChild(input);
+            row.appendChild(ptsBadge);
+            row.appendChild(removeBtn);
+            container.appendChild(row);
+          });
+        }
+
+        function setPresetPlayerCount(count) {
+          playTone('click');
+          const next = [];
+          for (let i = 0; i < count; i++) {
+            next.push(state.playerNames[i] || DEFAULT_NAMES[i] || 'Agen ' + (i + 1));
+          }
+          state.playerNames = next;
+          recalculateRecommendedRoles();
+          renderPlayerSlots();
+        }
+
+        async function fetchIndonesianWordPair() {
+          const selectEl = document.getElementById('select-word-category');
+          const customInputEl = document.getElementById('input-custom-category');
+          const banner = document.getElementById('setup-status-banner');
+          const launchBtn = document.getElementById('btn-launch-distribution');
+          const playAgainBtn = document.getElementById('btn-play-again');
+
+          const duplicateName = findDuplicatePlayerName();
+          if (duplicateName) {
+            showSetupError(
+              'NAMA AGEN DUPLIKAT: "' +
+                duplicateName.toUpperCase() +
+                '". Gunakan nama unik agar skor ranking tidak tercampur!'
+            );
+            return false;
+          }
+
+          let category = selectEl.value;
+          if (category === 'CUSTOM') {
+            const customVal = (customInputEl.value || '').trim();
+            if (!customVal) {
+              showSetupError('MOHON ISI NAMA KATEGORI KUSTOM TERLEBIH DAHULU!');
+              customInputEl.focus();
+              return false;
+            }
+            category = customVal;
+          }
+
+          cancelPendingFetch();
+          const requestId = ++state.fetchRequestId;
+          const controller = new AbortController();
+          state.activeFetchController = controller;
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            controller.abort();
+          }, 15000);
+
+          const diffInfo = DIFFICULTY_META[state.difficulty] || DIFFICULTY_META.NORMAL;
+          banner.hidden = false;
+          banner.style.backgroundColor = 'var(--signal-yellow)';
+          banner.style.color = 'var(--ink-charcoal)';
+          banner.textContent =
+            'GEMINI AI MERANCANG KATA (' +
+            category.toUpperCase() +
+            ' · ' +
+            diffInfo.label +
+            ')...';
+          launchBtn.disabled = true;
+          if (playAgainBtn) playAgainBtn.disabled = true;
+
+          try {
+            const resp = await fetch('/api/generate-words', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                category,
+                difficulty: state.difficulty,
+                exclude: state.usedWords.slice(-60)
+              }),
+              signal: controller.signal
+            });
+            clearTimeout(timer);
+            const data = await resp.json();
+            if (requestId !== state.fetchRequestId) {
+              return false;
+            }
+            if (resp.ok && data && data.civilian && data.undercover) {
+              if (normalizeWord(data.civilian) === normalizeWord(data.undercover)) {
+                throw new Error('AI menghasilkan dua kata yang sama. Silakan coba lagi.');
+              }
+              state.wordPair = {
+                civilian: data.civilian,
+                undercover: data.undercover,
+                category: data.category || category,
+                difficulty: data.difficulty || state.difficulty
+              };
+              state.usedWords.push(data.civilian, data.undercover);
+              if (state.usedWords.length > 60) {
+                state.usedWords = state.usedWords.slice(-60);
+              }
+              state.activeFetchController = null;
+              banner.hidden = true;
+              launchBtn.disabled = false;
+              if (playAgainBtn) playAgainBtn.disabled = false;
+              return true;
+            }
+            throw new Error((data && data.error) || 'Gagal menghasilkan kata dari Gemini AI.');
+          } catch (err) {
+            clearTimeout(timer);
+            if (requestId !== state.fetchRequestId) {
+              return false;
+            }
+            state.activeFetchController = null;
+            showSetupError(
+              'GAGAL MEMUAT KATA AI: ' +
+                (timedOut
+                  ? 'Koneksi ke Gemini AI melebihi batas waktu. Coba lagi.'
+                  : (err && err.message) || 'Periksa konfigurasi GEMINI_API_KEY.')
+            );
+            launchBtn.disabled = false;
+            if (playAgainBtn) playAgainBtn.disabled = false;
+            return false;
+          }
+        }
+
+        function buildPlayersAndRoles() {
+          state.matchScored = false;
+          state.clueDrafts = {};
+          resetPendingActionIds();
+          const roles = [];
+          for (let i = 0; i < state.roleCounts.civilians; i++) roles.push('CIVILIAN');
+          for (let i = 0; i < state.roleCounts.undercovers; i++) roles.push('UNDERCOVER');
+          for (let i = 0; i < state.roleCounts.mrWhites; i++) roles.push('MR_WHITE');
+
+          for (let i = roles.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = roles[i];
+            roles[i] = roles[j];
+            roles[j] = tmp;
+          }
+
+          // Randomize speaking order independently from roster/reveal order
+          const speakingIndices = state.playerNames.map((_, idx) => idx);
+          for (let i = speakingIndices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = speakingIndices[i];
+            speakingIndices[i] = speakingIndices[j];
+            speakingIndices[j] = tmp;
+          }
+
+          // Keep Mr. White from being the very first speaker while keeping all players equally eligible for Mr. White
+          if (speakingIndices.length > 1 && roles[speakingIndices[0]] === 'MR_WHITE') {
+            const nonWhitePositions = [];
+            for (let pos = 1; pos < speakingIndices.length; pos++) {
+              if (roles[speakingIndices[pos]] !== 'MR_WHITE') {
+                nonWhitePositions.push(pos);
+              }
+            }
+            if (nonWhitePositions.length > 0) {
+              const pickPos =
+                nonWhitePositions[Math.floor(Math.random() * nonWhitePositions.length)];
+              const tmp = speakingIndices[0];
+              speakingIndices[0] = speakingIndices[pickPos];
+              speakingIndices[pickPos] = tmp;
+            }
+          }
+
+          const orderByRosterIdx = new Array(speakingIndices.length);
+          speakingIndices.forEach((rosterIdx, pos) => {
+            orderByRosterIdx[rosterIdx] = pos + 1;
+          });
+
+          state.players = state.playerNames.map((rawName, idx) => {
+            const cleanName = (rawName || '').trim() || 'Agen ' + (idx + 1);
+            const role = roles[idx] || 'CIVILIAN';
+            let word = state.wordPair.civilian;
+            if (role === 'UNDERCOVER') word = state.wordPair.undercover;
+            if (role === 'MR_WHITE') word = null;
+
+            return {
+              id: 'agent-' + (idx + 1),
+              order: orderByRosterIdx[idx] || idx + 1,
+              name: cleanName,
+              role,
+              word,
+              eliminated: false,
+              clues: []
+            };
+          });
+        }
+
+        function clearRevealCountdown() {
+          if (state.revealTimerId) {
+            clearInterval(state.revealTimerId);
+            state.revealTimerId = null;
+          }
+        }
+
+        function hideCurrentRoleVault() {
+          state.isRoleRevealed = false;
+          const holdBtn = document.getElementById('btn-tap-reveal');
+          if (holdBtn) holdBtn.classList.remove('is-holding');
+
+          const vault = document.getElementById('secret-word-vault');
+          vault.className = 'secret-word-box';
+          document.getElementById('vault-role-img').hidden = true;
+          document.getElementById('vault-role-kicker').textContent = state.hasPeekedCurrent
+            ? 'STATUS TERKUNCI KEMBALI'
+            : 'BRANKAS TERKUNCI';
+          document.getElementById('vault-secret-text').textContent = '••••••••';
+          document.getElementById('vault-sub-hint').textContent = state.hasPeekedCurrent
+            ? 'Tahan lagi jika lupa, atau serahkan HP ke pemain berikutnya'
+            : 'Tahan tombol di bawah untuk membuka brankas';
+
+          if (state.hasPeekedCurrent) {
+            const passBtn = document.getElementById('btn-hide-pass');
+            passBtn.style.display = 'inline-flex';
+            passBtn.textContent =
+              state.revealIndex + 1 < state.players.length
+                ? 'LANJUT & OPER KE ' + state.players[state.revealIndex + 1].name.toUpperCase()
+                : 'SELESAI & MULAI DISKUSI';
+          }
+        }
+
+        function renderDistributionStep() {
+          clearRevealCountdown();
+          state.isRoleRevealed = false;
+          state.hasPeekedCurrent = false;
+          const player = state.players[state.revealIndex];
+          const total = state.players.length;
+
+          document.getElementById('reveal-turn-indicator').textContent =
+            'GILIRAN AGEN ' +
+            String(state.revealIndex + 1).padStart(2, '0') +
+            ' / ' +
+            String(total).padStart(2, '0');
+          document.getElementById('reveal-player-name').textContent = player.name;
+          document.getElementById('reveal-instruction-text').textContent =
+            'Pastikan hanya ' +
+            player.name +
+            ' yang melihat layar ponsel. Tahan tombol di bawah untuk mengintip kata rahasia.';
+
+          document.getElementById('btn-tap-reveal').style.display = 'inline-flex';
+          document.getElementById('btn-hide-pass').style.display = 'none';
+          hideCurrentRoleVault();
+        }
+
+        function revealCurrentPlayerRole() {
+          if (state.isRoleRevealed) return;
+          playTone('reveal');
+          state.isRoleRevealed = true;
+          state.hasPeekedCurrent = true;
+          const holdBtn = document.getElementById('btn-tap-reveal');
+          if (holdBtn) holdBtn.classList.add('is-holding');
+
+          const player = state.players[state.revealIndex];
+          const vault = document.getElementById('secret-word-vault');
+          const vaultRoleImg = document.getElementById('vault-role-img');
+
+          if (player.role === 'MR_WHITE') {
+            vault.className = 'secret-word-box is-mrwhite';
+            vaultRoleImg.src = ROLE_IMAGES.MR_WHITE;
+            vaultRoleImg.hidden = false;
+            document.getElementById('vault-role-kicker').textContent = 'PERAN KHUSUS // TANPA KATA';
+            document.getElementById('vault-secret-text').textContent = 'ANDA MR. WHITE';
+            document.getElementById('vault-sub-hint').textContent =
+              'Lepas tombol untuk mengunci kembali layar!';
+          } else {
+            vault.className = 'secret-word-box is-revealed';
+            vaultRoleImg.hidden = true;
+            document.getElementById('vault-role-kicker').textContent = 'KATA RAHASIA ANDA';
+            document.getElementById('vault-secret-text').textContent = player.word;
+            document.getElementById('vault-sub-hint').textContent =
+              'Ingat kata ini! Lepas tombol untuk mengunci kembali.';
+          }
+        }
+
+        function advanceRoleDistribution() {
+          if (!state.hasPeekedCurrent) return;
+          playTone('click');
+          clearRevealCountdown();
+          if (state.revealIndex + 1 < state.players.length) {
+            state.revealIndex += 1;
+            renderDistributionStep();
+          } else {
+            state.round = 1;
+            resetDiscussionTimer();
+            showSubView('elimination');
+            renderEliminationBoard();
+          }
+        }
+
+        function renderEliminationBoard() {
+          updateHudBar();
+          const diffInfo =
+            DIFFICULTY_META[(state.wordPair && state.wordPair.difficulty) || state.difficulty] ||
+            DIFFICULTY_META.NORMAL;
+          document.getElementById('board-category-label').textContent =
+            'KATEGORI: ' +
+            (state.wordPair.category || 'UMUM').toUpperCase() +
+            ' · ' +
+            diffInfo.label +
+            ' · RONDE ' +
+            state.round;
+          renderDiscussionTimer();
+
+          const grid = document.getElementById('elimination-players-grid');
+          grid.innerHTML = '';
+
+          const orderedPlayers = state.players.slice().sort((a, b) => a.order - b.order);
+          orderedPlayers.forEach((player) => {
+            const card = document.createElement('article');
+            card.className = 'agent-card' + (player.eliminated ? ' is-eliminated' : '');
+            card.setAttribute('role', 'listitem');
+
+            const top = document.createElement('div');
+            top.className = 'agent-card-top';
+
+            const nameWrap = document.createElement('div');
+            const kicker = document.createElement('div');
+            kicker.style.fontSize = '0.75rem';
+            kicker.style.fontWeight = '700';
+            kicker.style.textTransform = 'uppercase';
+            kicker.style.color = 'var(--ink-muted)';
+            kicker.textContent = player.eliminated ? 'TERELIMINASI' : 'URUTAN BICARA #' + player.order;
+
+            const title = document.createElement('h3');
+            title.className = 'agent-name-title';
+            title.textContent = player.name;
+
+            nameWrap.appendChild(kicker);
+            nameWrap.appendChild(title);
+
+            const orderBadge = document.createElement('span');
+            orderBadge.className = 'agent-order-num tabular-nums';
+            orderBadge.textContent = String(player.order).padStart(2, '0');
+
+            top.appendChild(nameWrap);
+            top.appendChild(orderBadge);
+            card.appendChild(top);
+
+            const clueList = document.createElement('div');
+            clueList.className = 'clue-log-list';
+            clueList.textContent =
+              player.clues.length > 0
+                ? 'Petunjuk: ' + player.clues.join(' · ')
+                : 'Belum ada catatan petunjuk';
+            card.appendChild(clueList);
+
+            if (player.eliminated) {
+              const stamp = document.createElement('div');
+              stamp.className = 'eliminated-stamp role-' + player.role;
+
+              const leftStamp = document.createElement('div');
+              leftStamp.style.display = 'flex';
+              leftStamp.style.alignItems = 'center';
+              leftStamp.style.gap = '10px';
+
+              const roleImg = document.createElement('img');
+              roleImg.src = ROLE_IMAGES[player.role] || ROLE_IMAGES.CIVILIAN;
+              roleImg.alt = ROLE_LABELS[player.role] || 'Peran';
+              roleImg.className = 'role-avatar-sm';
+
+              const statusSpan = document.createElement('span');
+              statusSpan.textContent = 'STATUS: ' + (ROLE_LABELS[player.role] || 'CIVILIAN');
+
+              leftStamp.appendChild(roleImg);
+              leftStamp.appendChild(statusSpan);
+
+              const xSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+              xSvg.setAttribute('width', '20');
+              xSvg.setAttribute('height', '20');
+              xSvg.setAttribute('viewBox', '0 0 24 24');
+              xSvg.setAttribute('stroke', '#FFFFFF');
+              xSvg.setAttribute('stroke-width', '3.5');
+              xSvg.innerHTML = '<line x1="4" y1="4" x2="20" y2="20"/><line x1="20" y1="4" x2="4" y2="20"/>';
+
+              stamp.appendChild(leftStamp);
+              stamp.appendChild(xSvg);
+              card.appendChild(stamp);
+            } else {
+              const clueForm = document.createElement('div');
+              clueForm.className = 'clue-entry-row';
+
+              const clueInput = document.createElement('input');
+              clueInput.type = 'text';
+              clueInput.className = 'brutal-input';
+              clueInput.placeholder = 'Catat petunjuk ' + player.name + '...';
+              clueInput.value = state.clueDrafts[player.id] || '';
+              clueInput.setAttribute('aria-label', 'Catat petunjuk ' + player.name);
+              clueInput.style.minHeight = '40px';
+              clueInput.style.padding = '6px 10px';
+              clueInput.addEventListener('input', (e) => {
+                state.clueDrafts[player.id] = e.target.value;
+              });
+
+              const clueAddBtn = document.createElement('button');
+              clueAddBtn.type = 'button';
+              clueAddBtn.className = 'brutal-btn';
+              clueAddBtn.style.minHeight = '40px';
+              clueAddBtn.style.padding = '6px 12px';
+              clueAddBtn.textContent = '+';
+              clueAddBtn.setAttribute('aria-label', 'Simpan petunjuk ' + player.name);
+
+              const saveClue = () => {
+                const val = clueInput.value.trim();
+                if (!val) return;
+                playTone('click');
+                player.clues.push(val);
+                delete state.clueDrafts[player.id];
+                clueInput.value = '';
+                renderEliminationBoard();
+              };
+
+              clueAddBtn.addEventListener('click', saveClue);
+              clueInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  saveClue();
+                }
+              });
+
+              clueForm.appendChild(clueInput);
+              clueForm.appendChild(clueAddBtn);
+              card.appendChild(clueForm);
+
+              const voteBtn = document.createElement('button');
+              voteBtn.type = 'button';
+              voteBtn.className = 'brutal-btn brutal-btn-primary';
+              voteBtn.style.width = '100%';
+              voteBtn.textContent = 'ELIMINASI ' + player.name.toUpperCase();
+              voteBtn.addEventListener('click', () => {
+                openConfirmEliminateModal(player.id);
+              });
+              card.appendChild(voteBtn);
+            }
+
+            grid.appendChild(card);
+          });
+        }
+
+        function openConfirmEliminateModal(playerId) {
+          const player = state.players.find((p) => p.id === playerId);
+          if (!player || player.eliminated) return;
+          playTone('click');
+          state.pendingEliminateId = player.id;
+          document.getElementById('confirm-eliminate-desc').textContent =
+            'Apakah semua pemain benar-benar yakin ingin mengeliminasi ' +
+            player.name.toUpperCase() +
+            ' (AGEN #' +
+            player.order +
+            ') dari permainan?';
+          modals.confirmEliminate.classList.add('is-open');
+        }
+
+        function openEliminateRevealOverlay(player) {
+          const backdrop = document.getElementById('modal-eliminate-reveal');
+          backdrop.className = 'eliminate-reveal-backdrop is-open role-' + player.role;
+
+          document.getElementById('elim-reveal-kicker').textContent =
+            'URUTAN BICARA #' + String(player.order).padStart(2, '0') + ' TERELIMINASI';
+          document.getElementById('elim-reveal-name').textContent = player.name.toUpperCase();
+
+          const imgEl = document.getElementById('elim-reveal-img');
+          imgEl.src = ROLE_IMAGES[player.role] || ROLE_IMAGES.CIVILIAN;
+          imgEl.alt = ROLE_LABELS[player.role] || 'Peran';
+
+          const badge = document.getElementById('elim-reveal-role-badge');
+          badge.className = 'reveal-stamp-badge role-' + player.role;
+          badge.textContent = ROLE_LABELS[player.role] || 'CIVILIAN';
+
+          const desc = document.getElementById('elim-reveal-desc');
+          const nextBtn = document.getElementById('btn-eliminate-reveal-next');
+
+          const active = state.players.filter((p) => !p.eliminated);
+          const activeCivs = active.filter((p) => p.role === 'CIVILIAN').length;
+          const activeInfiltrators = active.filter((p) => p.role !== 'CIVILIAN').length;
+
+          if (player.role === 'MR_WHITE') {
+            state.pendingRevealOutcome = 'MR_WHITE';
+            state.pendingMrWhiteId = player.id;
+            desc.textContent =
+              player.name +
+              ' ternyata MR. WHITE! Satu kesempatan terakhir: tebak kata Civilian untuk menang mutlak.';
+            nextBtn.className = 'brutal-btn brutal-btn-yellow';
+            nextBtn.textContent = 'LANJUT: TEBAK KATA CIVILIAN';
+          } else if (activeInfiltrators === 0 || activeCivs <= 1) {
+            state.pendingRevealOutcome = 'CHECK_WIN';
+            desc.textContent =
+              player.role === 'UNDERCOVER'
+                ? 'Penyusup tertangkap! Permainan telah menemukan pemenangnya.'
+                : 'Seorang Warga Sipil gugur! Permainan telah berakhir.';
+            nextBtn.className = 'brutal-btn brutal-btn-primary';
+            nextBtn.textContent = 'LIHAT HASIL AKHIR';
+          } else {
+            state.pendingRevealOutcome = 'CONTINUE';
+            desc.textContent =
+              player.role === 'UNDERCOVER'
+                ? 'Kerja bagus! Satu agen Undercover berhasil disingkirkan, tapi tetap waspada!'
+                : 'Warga Sipil salah tereliminasi. Penyusup masih berkeliaran di meja!';
+            nextBtn.className = 'brutal-btn brutal-btn-dark';
+            nextBtn.textContent = 'LANJUTKAN PERMAINAN';
+          }
+        }
+
+        function eliminatePlayer(playerId) {
+          const player = state.players.find((p) => p.id === playerId);
+          if (!player || player.eliminated) return;
+
+          stopDiscussionTimer();
+          modals.confirmEliminate.classList.remove('is-open');
+          state.pendingEliminateId = null;
+          const isInfiltrator = player.role === 'MR_WHITE' || player.role === 'UNDERCOVER';
+          playTone(isInfiltrator ? 'buzz' : 'eliminate');
+          player.eliminated = true;
+          renderEliminationBoard();
+          openEliminateRevealOverlay(player);
+        }
+
+        function normalizeWord(str) {
+          return String(str || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '')
+            .trim();
+        }
+
+        function levenshteinDistance(a, b) {
+          const m = a.length;
+          const n = b.length;
+          if (m === 0) return n;
+          if (n === 0) return m;
+          const prev = new Array(n + 1);
+          const curr = new Array(n + 1);
+          for (let j = 0; j <= n; j++) prev[j] = j;
+          for (let i = 1; i <= m; i++) {
+            curr[0] = i;
+            for (let j = 1; j <= n; j++) {
+              const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+              curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+            }
+            for (let j = 0; j <= n; j++) prev[j] = curr[j];
+          }
+          return prev[n];
+        }
+
+        function isMrWhiteGuessMatch(guess, targetWord) {
+          const normGuess = normalizeWord(guess);
+          const normTarget = normalizeWord(targetWord);
+          if (!normGuess || !normTarget) return false;
+          if (normGuess === normTarget) return true;
+          const maxLen = Math.max(normGuess.length, normTarget.length);
+          const minLen = Math.min(normGuess.length, normTarget.length);
+          if (minLen < 4) return false;
+          const maxAllowedDistance = maxLen >= 10 ? 2 : maxLen >= 5 ? 1 : 0;
+          if (maxAllowedDistance === 0) return false;
+          return levenshteinDistance(normGuess, normTarget) <= maxAllowedDistance;
+        }
+
+        function calculateMatchPointsForState(winnerType, winningMrWhiteId) {
+          return state.players.map((p) => {
+            let pointsEarned = 0;
+            if (winnerType === 'CIVILIANS') {
+              if (p.role === 'CIVILIAN') pointsEarned = ROLE_WIN_POINTS.CIVILIAN;
+            } else if (winnerType === 'MR_WHITE') {
+              if (p.role === 'MR_WHITE' && p.id === winningMrWhiteId) {
+                pointsEarned = ROLE_WIN_POINTS.MR_WHITE;
+              }
+            } else if (winnerType === 'INFILTRATORS') {
+              if (!p.eliminated && p.role === 'UNDERCOVER') {
+                pointsEarned = ROLE_WIN_POINTS.UNDERCOVER;
+              } else if (!p.eliminated && p.role === 'MR_WHITE') {
+                pointsEarned = ROLE_WIN_POINTS.MR_WHITE;
+              }
+            }
+            return {
+              playerId: p.id,
+              name: p.name,
+              role: p.role,
+              eliminated: p.eliminated,
+              pointsEarned,
+              won: pointsEarned > 0
+            };
+          });
+        }
+
+        function applyMatchResultsToLeaderboard(matchResults) {
+          const next = Object.assign({}, state.leaderboard);
+          matchResults.forEach((res) => {
+            const cleanName = (res.name || res.playerId).trim();
+            const key = cleanName.toLowerCase();
+            const existing = next[key];
+            if (existing) {
+              next[key] = {
+                key,
+                name: cleanName,
+                totalPoints: existing.totalPoints + res.pointsEarned,
+                wins: existing.wins + (res.won ? 1 : 0),
+                gamesPlayed: existing.gamesPlayed + 1
+              };
+            } else {
+              next[key] = {
+                key,
+                name: cleanName,
+                totalPoints: res.pointsEarned,
+                wins: res.won ? 1 : 0,
+                gamesPlayed: 1
+              };
+            }
+          });
+          state.leaderboard = next;
+        }
+
+        function getRankedLeaderboardEntries() {
+          return Object.values(state.leaderboard)
+            .sort((a, b) => {
+              if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints;
+              if (b.wins !== a.wins) return b.wins - a.wins;
+              return a.name.localeCompare(b.name, 'id');
+            })
+            .map((entry, idx) => Object.assign({}, entry, { rank: idx + 1 }));
+        }
+
+        function renderRankingRows(containerEl, deltaByKey) {
+          containerEl.innerHTML = '';
+          const entries = getRankedLeaderboardEntries();
+          if (entries.length === 0) {
+            const empty = document.createElement('div');
+            empty.style.padding = '18px 14px';
+            empty.style.textAlign = 'center';
+            empty.style.fontSize = '0.88rem';
+            empty.style.color = 'var(--ink-muted)';
+            empty.textContent = 'Belum ada skor tercatat. Selesaikan 1 ronde permainan untuk melihat ranking!';
+            containerEl.appendChild(empty);
+            return;
+          }
+
+          entries.forEach((entry) => {
+            const row = document.createElement('div');
+            row.className = 'ranking-row' + (entry.rank === 1 ? ' is-top-1' : '');
+
+            const left = document.createElement('div');
+            left.className = 'ranking-left';
+
+            const badge = document.createElement('span');
+            badge.className =
+              'rank-num-badge' +
+              (entry.rank === 1 ? ' is-gold' : entry.rank === 2 ? ' is-red' : '');
+            badge.textContent = '#' + entry.rank;
+
+            const info = document.createElement('div');
+            info.style.minWidth = '0';
+            const nameDiv = document.createElement('div');
+            nameDiv.textContent = entry.name;
+            const metaDiv = document.createElement('div');
+            metaDiv.className = 'ranking-meta';
+            metaDiv.textContent = entry.wins + ' Menang · ' + entry.gamesPlayed + ' Main';
+            info.appendChild(nameDiv);
+            info.appendChild(metaDiv);
+
+            left.appendChild(badge);
+            left.appendChild(info);
+
+            const right = document.createElement('div');
+            right.style.display = 'flex';
+            right.style.alignItems = 'center';
+            right.style.gap = '6px';
+
+            const delta = deltaByKey && deltaByKey[entry.key];
+            if (delta && delta > 0) {
+              const deltaBadge = document.createElement('span');
+              deltaBadge.className =
+                'point-badge ' + (delta >= 10 ? 'is-undercover' : 'is-win');
+              deltaBadge.textContent = '+' + delta;
+              right.appendChild(deltaBadge);
+            }
+
+            const scoreBox = document.createElement('span');
+            scoreBox.className = 'ranking-score-box';
+            scoreBox.textContent = entry.totalPoints + ' POIN';
+            right.appendChild(scoreBox);
+
+            row.appendChild(left);
+            row.appendChild(right);
+            containerEl.appendChild(row);
+          });
+        }
+
+        function openRankingModal() {
+          playTone('click');
+          renderRankingRows(document.getElementById('ranking-modal-list'), null);
+          const resetBtn = document.getElementById('btn-ranking-reset');
+          resetBtn.dataset.confirm = 'false';
+          resetBtn.textContent = 'RESET PERINGKAT';
+          modals.ranking.classList.add('is-open');
+        }
+
+        function checkWinConditionsAfterElimination(audioDelay) {
+          const active = state.players.filter((p) => !p.eliminated);
+          const activeCivs = active.filter((p) => p.role === 'CIVILIAN').length;
+          const activeInfiltrators = active.filter((p) => p.role !== 'CIVILIAN').length;
+
+          if (activeInfiltrators === 0) {
+            triggerGameOver(
+              'CIVILIAN MENANG!',
+              'Seluruh penyusup (Undercover & Mr. White) berhasil dieliminasi oleh warga!',
+              'CIVILIANS',
+              null,
+              audioDelay
+            );
+            return;
+          }
+
+          if (activeCivs <= 1) {
+            triggerGameOver(
+              'PENYUSUP MENANG!',
+              'Civilian hanya tersisa 1 orang. Penyusup berhasil mengambil alih permainan!',
+              'INFILTRATORS',
+              null,
+              audioDelay
+            );
+          }
+        }
+
+        function triggerGameOver(headline, reasonText, winnerType, winningMrWhiteId, audioDelay) {
+          stopDiscussionTimer();
+          playTone(winnerType === 'CIVILIANS' ? 'ting' : 'victory', audioDelay || 0);
+          setShellState('gameover');
+          closeAllModals();
+
+          const matchResults = calculateMatchPointsForState(
+            winnerType || 'CIVILIANS',
+            winningMrWhiteId || null
+          );
+          if (!state.matchScored) {
+            state.matchScored = true;
+            applyMatchResultsToLeaderboard(matchResults);
+          }
+
+          const deltaByKey = {};
+          const pointsById = {};
+          matchResults.forEach((r) => {
+            pointsById[r.playerId] = r.pointsEarned;
+            deltaByKey[(r.name || r.playerId).trim().toLowerCase()] = r.pointsEarned;
+          });
+
+          const diffInfo =
+            DIFFICULTY_META[(state.wordPair && state.wordPair.difficulty) || state.difficulty] ||
+            DIFFICULTY_META.NORMAL;
+          const kickerEl = document.getElementById('gameover-kicker');
+          if (kickerEl) {
+            kickerEl.textContent = 'LAPORAN AKHIR OPERASI · ' + diffInfo.label;
+          }
+          document.getElementById('gameover-modal-title').textContent = headline;
+          document.getElementById('gameover-reason-text').textContent = reasonText;
+          document.getElementById('gameover-word-civ').textContent = state.wordPair.civilian;
+          document.getElementById('gameover-word-uc').textContent = state.wordPair.undercover;
+          document.getElementById('gameover-stat-rounds').textContent = String(state.round);
+
+          const list = document.getElementById('gameover-dossier-list');
+          list.innerHTML = '';
+          state.players
+            .slice()
+            .sort((a, b) => a.order - b.order)
+            .forEach((p) => {
+            const row = document.createElement('div');
+            row.className = 'dossier-reveal-row';
+            const roleBadge =
+              p.role === 'CIVILIAN'
+                ? 'CIVILIAN (' + p.word + ')'
+                : p.role === 'UNDERCOVER'
+                ? 'UNDERCOVER (' + p.word + ')'
+                : 'MR. WHITE (TANPA KATA)';
+            const pts = pointsById[p.id] || 0;
+            const ptsClass =
+              pts >= 10 ? 'point-badge is-undercover' : pts > 0 ? 'point-badge is-win' : 'point-badge is-zero';
+
+            const leftSpan = document.createElement('span');
+            leftSpan.style.display = 'inline-flex';
+            leftSpan.style.alignItems = 'center';
+            leftSpan.style.gap = '10px';
+
+            const roleImg = document.createElement('img');
+            roleImg.src = ROLE_IMAGES[p.role] || ROLE_IMAGES.CIVILIAN;
+            roleImg.alt = ROLE_LABELS[p.role] || 'Peran';
+            roleImg.className = 'role-avatar-sm';
+
+            const nameText = document.createElement('span');
+            nameText.textContent =
+              p.order + '. ' + p.name + (p.eliminated ? ' [GUGUR]' : ' [SELAMAT]');
+
+            leftSpan.appendChild(roleImg);
+            leftSpan.appendChild(nameText);
+
+            const rightWrap = document.createElement('span');
+            rightWrap.style.display = 'inline-flex';
+            rightWrap.style.alignItems = 'center';
+            rightWrap.style.gap = '8px';
+            rightWrap.style.flexWrap = 'wrap';
+
+            const roleSpan = document.createElement('span');
+            roleSpan.textContent = roleBadge;
+
+            const ptsSpan = document.createElement('span');
+            ptsSpan.className = ptsClass;
+            ptsSpan.textContent = '+' + pts + ' POIN';
+
+            rightWrap.appendChild(roleSpan);
+            rightWrap.appendChild(ptsSpan);
+
+            row.appendChild(leftSpan);
+            row.appendChild(rightWrap);
+            list.appendChild(row);
+          });
+
+          renderRankingRows(document.getElementById('gameover-ranking-list'), deltaByKey);
+          modals.gameover.classList.add('is-open');
+        }
+
+        // Start Handshake (`data-start="true"`, Enter/Space on title, `?autostart=1`)
+        function startOperationFromTitle(e) {
+          if (e && e.currentTarget && typeof e.currentTarget.blur === 'function') {
+            e.currentTarget.blur();
+          }
+          playTone('click');
+          cancelPendingFetch();
+          clearRepeekCountdown();
+          resetDiscussionTimer();
+          resetPendingActionIds();
+          hideSetupBanner();
+          closeAllModals();
+          resetSessionRanking();
+          setShellState('playing');
+          showSubView('setup');
+          recalculateRecommendedRoles();
+          renderPlayerSlots();
+        }
+
+        // Event Listeners
+        document.getElementById('btn-start-game').addEventListener('click', startOperationFromTitle);
+
+        document.getElementById('btn-open-tutorial').addEventListener('click', () => {
+          playTone('click');
+          modals.tutorial.classList.add('is-open');
+        });
+
+        document.getElementById('btn-tutorial-close').addEventListener('click', () => {
+          playTone('click');
+          modals.tutorial.classList.remove('is-open');
+        });
+
+        document.getElementById('btn-tutorial-start').addEventListener('click', (e) => {
+          modals.tutorial.classList.remove('is-open');
+          startOperationFromTitle(e);
+        });
+
+        // Ranking Modal Controls (active only once a game session has started)
+        document.getElementById('btn-ranking-top').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          openRankingModal();
+        });
+        document.getElementById('btn-gameover-ranking').addEventListener('click', openRankingModal);
+        document.getElementById('btn-ranking-close').addEventListener('click', () => {
+          playTone('click');
+          modals.ranking.classList.remove('is-open');
+        });
+        document.getElementById('btn-ranking-reset').addEventListener('click', (e) => {
+          const btn = e.currentTarget;
+          playTone('click');
+          if (btn.dataset.confirm !== 'true') {
+            btn.dataset.confirm = 'true';
+            btn.textContent = 'YAKIN RESET? KLIK LAGI';
+            if (state.resetConfirmTimer) clearTimeout(state.resetConfirmTimer);
+            state.resetConfirmTimer = setTimeout(() => {
+              btn.dataset.confirm = 'false';
+              btn.textContent = 'RESET PERINGKAT';
+            }, 3000);
+            return;
+          }
+          if (state.resetConfirmTimer) clearTimeout(state.resetConfirmTimer);
+          btn.dataset.confirm = 'false';
+          btn.textContent = 'RESET PERINGKAT';
+          state.leaderboard = {};
+          renderRankingRows(document.getElementById('ranking-modal-list'), null);
+          if (state.subView === 'setup') renderPlayerSlots();
+        });
+
+        // Category Select Listener (Toggle Custom Category Input)
+        document.getElementById('select-word-category').addEventListener('change', (e) => {
+          const isCustom = e.target.value === 'CUSTOM';
+          const wrap = document.getElementById('custom-category-wrap');
+          wrap.hidden = !isCustom;
+          if (isCustom) {
+            setTimeout(() => document.getElementById('input-custom-category').focus(), 40);
+          }
+        });
+
+        // Confirm Elimination Modal Controls
+        document.getElementById('btn-confirm-eliminate-yes').addEventListener('click', () => {
+          if (state.pendingEliminateId !== null) {
+            eliminatePlayer(state.pendingEliminateId);
+          }
+        });
+
+        document.getElementById('btn-confirm-eliminate-no').addEventListener('click', () => {
+          playTone('click');
+          state.pendingEliminateId = null;
+          modals.confirmEliminate.classList.remove('is-open');
+        });
+
+        // Setup Controls
+        document.getElementById('btn-add-player').addEventListener('click', () => {
+          if (state.playerNames.length >= 15) return;
+          playTone('click');
+          const nextIdx = state.playerNames.length;
+          state.playerNames.push(DEFAULT_NAMES[nextIdx] || 'Agen ' + (nextIdx + 1));
+          recalculateRecommendedRoles();
+          renderPlayerSlots();
+        });
+
+        document.getElementById('btn-preset-4').addEventListener('click', () => setPresetPlayerCount(4));
+        document.getElementById('btn-preset-6').addEventListener('click', () => setPresetPlayerCount(6));
+        document.getElementById('btn-preset-8').addEventListener('click', () => setPresetPlayerCount(8));
+        document.getElementById('btn-preset-12').addEventListener('click', () => setPresetPlayerCount(12));
+
+        document.getElementById('btn-uc-minus').addEventListener('click', () => {
+          playTone('click');
+          if (state.roleCounts.undercovers > 0) {
+            state.roleCounts.undercovers -= 1;
+            renderRoleCounts();
+          }
+        });
+        document.getElementById('btn-uc-plus').addEventListener('click', () => {
+          playTone('click');
+          state.roleCounts.undercovers += 1;
+          renderRoleCounts();
+        });
+        document.getElementById('btn-mw-minus').addEventListener('click', () => {
+          playTone('click');
+          if (state.roleCounts.mrWhites > 0) {
+            state.roleCounts.mrWhites -= 1;
+            renderRoleCounts();
+          }
+        });
+        document.getElementById('btn-mw-plus').addEventListener('click', () => {
+          playTone('click');
+          state.roleCounts.mrWhites += 1;
+          renderRoleCounts();
+        });
+
+        document.getElementById('btn-launch-distribution').addEventListener('click', async () => {
+          playTone('click');
+          const ok = await fetchIndonesianWordPair();
+          if (!ok || state.subView !== 'setup') return;
+          state.hasSessionStarted = true;
+          buildPlayersAndRoles();
+          state.revealIndex = 0;
+          setShellState('playing');
+          showSubView('distribute');
+          renderDistributionStep();
+        });
+
+        // Role Difficulty Selector
+        document.querySelectorAll('.difficulty-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            playTone('click');
+            const nextDiff = btn.dataset.difficulty;
+            if (!nextDiff || !DIFFICULTY_META[nextDiff]) return;
+            state.difficulty = nextDiff;
+            document.querySelectorAll('.difficulty-btn').forEach((b) => {
+              const selected = b.dataset.difficulty === nextDiff;
+              b.classList.toggle('is-selected', selected);
+              b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+          });
+        });
+
+        // Discussion Timer Controls
+        document.querySelectorAll('.timer-preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            playTone('click');
+            const sec = Number(btn.dataset.timerSec) || 90;
+            resetDiscussionTimer(sec);
+          });
+        });
+        document.getElementById('btn-timer-toggle').addEventListener('click', toggleDiscussionTimer);
+        document.getElementById('btn-timer-reset').addEventListener('click', () => {
+          playTone('click');
+          resetDiscussionTimer();
+        });
+
+        // Dramatic Elimination Reveal Overlay Button
+        document.getElementById('btn-eliminate-reveal-next').addEventListener('click', () => {
+          playTone('click');
+          modals.eliminateReveal.classList.remove('is-open');
+          const outcome = state.pendingRevealOutcome;
+          state.pendingRevealOutcome = null;
+
+          if (outcome === 'MR_WHITE') {
+            const player = state.players.find((p) => p.id === state.pendingMrWhiteId);
+            document.getElementById('mrwhite-caught-desc').textContent =
+              (player ? player.name : 'Agen ini') +
+              ' ternyata adalah MR. WHITE! Berikan perangkat kepada ' +
+              (player ? player.name : 'pemain tersebut') +
+              ' untuk menebak kata rahasia milik Civilian.';
+            const input = document.getElementById('input-mrwhite-guess');
+            input.value = '';
+            modals.mrwhite.classList.add('is-open');
+            setTimeout(() => input.focus(), 50);
+            return;
+          }
+
+          if (outcome === 'CHECK_WIN') {
+            checkWinConditionsAfterElimination(0);
+          }
+        });
+
+        // Role Distribution Controls (Hold-to-Reveal)
+        const holdRevealBtn = document.getElementById('btn-tap-reveal');
+        holdRevealBtn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (typeof holdRevealBtn.setPointerCapture === 'function') {
+            try {
+              holdRevealBtn.setPointerCapture(e.pointerId);
+            } catch (_err) {}
+          }
+          revealCurrentPlayerRole();
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((evtName) => {
+          holdRevealBtn.addEventListener(evtName, () => {
+            if (state.isRoleRevealed) {
+              hideCurrentRoleVault();
+            }
+          });
+        });
+        holdRevealBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+        document.getElementById('btn-hide-pass').addEventListener('click', advanceRoleDistribution);
+
+        // Elimination Board Controls
+        document.getElementById('btn-next-round').addEventListener('click', () => {
+          const nowMs = Date.now();
+          if (nowMs - state.lastNextRoundAt < 400) return;
+          state.lastNextRoundAt = nowMs;
+          playTone('click');
+          state.round += 1;
+          resetDiscussionTimer();
+          renderEliminationBoard();
+        });
+
+        document.getElementById('btn-peek-roles-host').addEventListener('click', () => {
+          playTone('click');
+          const select = document.getElementById('select-repeek-player');
+          select.innerHTML = '';
+          state.players
+            .filter((p) => !p.eliminated)
+            .sort((a, b) => a.order - b.order)
+            .forEach((p) => {
+              const opt = document.createElement('option');
+              opt.value = p.id;
+              opt.textContent = p.order + '. ' + p.name;
+              select.appendChild(opt);
+            });
+          resetRepeekDisplay('••••••••');
+          modals.repeek.classList.add('is-open');
+        });
+
+        document.getElementById('select-repeek-player').addEventListener('change', () => {
+          resetRepeekDisplay('••••••••');
+        });
+
+        document.getElementById('btn-repeek-show').addEventListener('click', () => {
+          playTone('reveal');
+          clearRepeekCountdown();
+          const pid = document.getElementById('select-repeek-player').value;
+          const player = state.players.find((p) => p.id === pid);
+          if (!player) return;
+
+          const box = document.getElementById('repeek-result-box');
+          const kicker = document.getElementById('repeek-role-kicker');
+          const val = document.getElementById('repeek-word-val');
+          const hint = document.getElementById('repeek-sub-hint');
+
+          if (player.role === 'MR_WHITE') {
+            box.className = 'secret-word-box is-mrwhite';
+            kicker.textContent = 'PERAN KHUSUS // TANPA KATA';
+            val.textContent = 'ANDA MR. WHITE';
+            hint.textContent = 'Dengarkan petunjuk pemain lain & berpura-puralah tahu!';
+          } else {
+            box.className = 'secret-word-box is-revealed';
+            kicker.textContent = 'KATA RAHASIA ' + player.name.toUpperCase();
+            val.textContent = player.word;
+            hint.textContent = 'Ingat kata ini! Otomatis terkunci dalam 4 detik.';
+          }
+
+          const wrap = document.getElementById('repeek-countdown-wrap');
+          const bar = document.getElementById('repeek-countdown-bar');
+          wrap.hidden = false;
+          bar.style.transform = 'scaleX(1)';
+          const duration = 4000;
+          const start = performance.now();
+
+          state.repeekTimerId = setInterval(() => {
+            const elapsed = performance.now() - start;
+            const ratio = Math.max(0, 1 - elapsed / duration);
+            bar.style.transform = 'scaleX(' + ratio.toFixed(3) + ')';
+            if (ratio <= 0) {
+              resetRepeekDisplay('DISEMBUNYIKAN');
+            }
+          }, 80);
+        });
+
+        document.getElementById('btn-repeek-close').addEventListener('click', () => {
+          playTone('click');
+          resetRepeekDisplay('••••••••');
+          modals.repeek.classList.remove('is-open');
+        });
+
+        // Mr. White Sudden Death Form
+        document.getElementById('form-mrwhite-guess').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const guess = document.getElementById('input-mrwhite-guess').value;
+          const mrWhiteId = state.pendingMrWhiteId;
+          const player = state.players.find((p) => p.id === mrWhiteId);
+          state.pendingMrWhiteId = null;
+          modals.mrwhite.classList.remove('is-open');
+
+          if (isMrWhiteGuessMatch(guess, state.wordPair.civilian)) {
+            triggerGameOver(
+              'MR. WHITE MENANG MUTLAK!',
+              (player ? player.name : 'Mr. White') +
+                ' berhasil menebak kata rahasia Civilian ("' +
+                state.wordPair.civilian +
+                '") dengan tepat saat tereliminasi!',
+              'MR_WHITE',
+              mrWhiteId
+            );
+          } else {
+            checkWinConditionsAfterElimination();
+          }
+        });
+
+        document.getElementById('btn-mrwhite-skip').addEventListener('click', () => {
+          playTone('click');
+          state.pendingMrWhiteId = null;
+          modals.mrwhite.classList.remove('is-open');
+          checkWinConditionsAfterElimination();
+        });
+
+        // Perimeter HUD Buttons (Mute, Pause, Reset)
+        document.getElementById('btn-mute').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          state.muted = !state.muted;
+          document.getElementById('icon-sound-on').style.display = state.muted ? 'none' : 'block';
+          document.getElementById('icon-sound-off').style.display = state.muted ? 'block' : 'none';
+          if (!state.muted) playTone('click');
+        });
+
+        function togglePauseModal() {
+          if (state.shellState === 'title' || state.shellState === 'gameover') return;
+          playTone('click');
+          if (state.shellState === 'paused') {
+            setShellState('playing');
+            modals.pause.classList.remove('is-open');
+          } else {
+            stopDiscussionTimer();
+            renderDiscussionTimer();
+            setShellState('paused');
+            const active = state.players.filter((p) => !p.eliminated);
+            const activeInf = active.filter((p) => p.role !== 'CIVILIAN');
+            document.getElementById('pause-stat-round').textContent = String(state.round);
+            document.getElementById('pause-stat-alive').textContent = String(
+              active.length || state.playerNames.length
+            );
+            document.getElementById('pause-stat-infiltrators').textContent = String(
+              activeInf.length || state.roleCounts.undercovers + state.roleCounts.mrWhites
+            );
+            modals.pause.classList.add('is-open');
+          }
+        }
+
+        document.getElementById('btn-pause').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          togglePauseModal();
+        });
+
+        document.getElementById('btn-pause-resume').addEventListener('click', () => {
+          playTone('click');
+          setShellState('playing');
+          modals.pause.classList.remove('is-open');
+        });
+
+        document.getElementById('btn-pause-restart').addEventListener('click', () => {
+          playTone('click');
+          cancelPendingFetch();
+          clearRevealCountdown();
+          clearRepeekCountdown();
+          resetDiscussionTimer();
+          resetPendingActionIds();
+          hideSetupBanner();
+          closeAllModals();
+          setShellState('playing');
+          showSubView('setup');
+          renderPlayerSlots();
+        });
+
+        document.getElementById('btn-pause-title').addEventListener('click', () => {
+          playTone('click');
+          cancelPendingFetch();
+          clearRevealCountdown();
+          clearRepeekCountdown();
+          resetDiscussionTimer();
+          resetPendingActionIds();
+          hideSetupBanner();
+          closeAllModals();
+          resetSessionRanking();
+          setShellState('title');
+          showSubView('title');
+        });
+
+        document.getElementById('btn-reset-top').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          playTone('click');
+          cancelPendingFetch();
+          clearRevealCountdown();
+          clearRepeekCountdown();
+          resetDiscussionTimer();
+          resetPendingActionIds();
+          hideSetupBanner();
+          closeAllModals();
+          setShellState('playing');
+          showSubView('setup');
+          renderPlayerSlots();
+        });
+
+        document.getElementById('btn-nav-back').addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          playTone('click');
+          cancelPendingFetch();
+          clearRevealCountdown();
+          clearRepeekCountdown();
+          closeAllModals();
+          if (state.subView === 'setup') {
+            resetDiscussionTimer();
+            resetPendingActionIds();
+            hideSetupBanner();
+            resetSessionRanking();
+            setShellState('title');
+            showSubView('title');
+          } else if (state.subView === 'distribute') {
+            resetDiscussionTimer();
+            resetPendingActionIds();
+            hideSetupBanner();
+            setShellState('playing');
+            showSubView('setup');
+            renderPlayerSlots();
+          } else if (state.subView === 'elimination') {
+            togglePauseModal();
+          }
+        });
+
+        document.getElementById('btn-setup-back-title').addEventListener('click', () => {
+          playTone('click');
+          cancelPendingFetch();
+          clearRevealCountdown();
+          clearRepeekCountdown();
+          resetDiscussionTimer();
+          resetPendingActionIds();
+          hideSetupBanner();
+          closeAllModals();
+          resetSessionRanking();
+          setShellState('title');
+          showSubView('title');
+        });
+
+        document.getElementById('btn-distribute-cancel').addEventListener('click', () => {
+          playTone('click');
+          cancelPendingFetch();
+          clearRevealCountdown();
+          clearRepeekCountdown();
+          resetDiscussionTimer();
+          resetPendingActionIds();
+          hideSetupBanner();
+          closeAllModals();
+          setShellState('playing');
+          showSubView('setup');
+          renderPlayerSlots();
+        });
+
+        document.getElementById('btn-exit-game').addEventListener('click', () => {
+          togglePauseModal();
+        });
+
+        // Victory / Play Again Buttons
+        document.getElementById('btn-play-again').addEventListener('click', async () => {
+          playTone('click');
+          const ok = await fetchIndonesianWordPair();
+          if (state.shellState !== 'gameover') return;
+          if (!ok) {
+            closeAllModals();
+            setShellState('playing');
+            showSubView('setup');
+            return;
+          }
+          closeAllModals();
+          resetDiscussionTimer();
+          buildPlayersAndRoles();
+          state.revealIndex = 0;
+          setShellState('playing');
+          showSubView('distribute');
+          renderDistributionStep();
+        });
+
+        document.getElementById('btn-gameover-setup').addEventListener('click', () => {
+          playTone('click');
+          cancelPendingFetch();
+          clearRepeekCountdown();
+          resetDiscussionTimer();
+          resetPendingActionIds();
+          hideSetupBanner();
+          closeAllModals();
+          setShellState('playing');
+          showSubView('setup');
+          renderPlayerSlots();
+        });
+
+        // Global Keyboard Shortcuts
+        window.addEventListener('keydown', (e) => {
+          const tag = (e.target && e.target.tagName) || '';
+          const isInput = tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+
+          if (state.shellState === 'title' && !isInput) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              startOperationFromTitle();
+              return;
+            }
+          }
+
+          if (!isInput) {
+            if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+              e.preventDefault();
+              // Close non-critical top modals cleanly instead of stacking Pause over them
+              if (
+                modals.mrwhite.classList.contains('is-open') ||
+                modals.eliminateReveal.classList.contains('is-open')
+              ) {
+                return;
+              }
+              if (modals.confirmEliminate.classList.contains('is-open')) {
+                state.pendingEliminateId = null;
+                modals.confirmEliminate.classList.remove('is-open');
+                return;
+              }
+              if (modals.repeek.classList.contains('is-open')) {
+                resetRepeekDisplay('••••••••');
+                modals.repeek.classList.remove('is-open');
+                return;
+              }
+              if (modals.ranking.classList.contains('is-open')) {
+                modals.ranking.classList.remove('is-open');
+                return;
+              }
+              if (modals.tutorial.classList.contains('is-open')) {
+                modals.tutorial.classList.remove('is-open');
+                return;
+              }
+              togglePauseModal();
+            } else if (e.key === 'm' || e.key === 'M') {
+              e.preventDefault();
+              document.getElementById('btn-mute').click();
+            } else if (e.key === ' ' && state.subView === 'distribute' && state.shellState === 'playing') {
+              e.preventDefault();
+              if (!e.repeat && !state.isSpaceHeld) {
+                state.isSpaceHeld = true;
+                revealCurrentPlayerRole();
+              }
+            }
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.key === ' ' && state.isSpaceHeld) {
+            state.isSpaceHeld = false;
+            if (state.subView === 'distribute' && state.isRoleRevealed) {
+              hideCurrentRoleVault();
+            }
+          }
+        });
+
+        // Support `?autostart=1` query param
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('autostart') === '1') {
+          startOperationFromTitle();
+        } else {
+          setShellState('title');
+          showSubView('title');
+        }
+      })();
+    </script>
+  </body>
+</html>
